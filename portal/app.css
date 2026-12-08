@@ -160,15 +160,7 @@ body.touring main.wrap { padding-bottom: 22rem; }
   .tour { right: 0; bottom: 0; width: 100%; max-height: 48vh; border-left: 0; border-right: 0; border-bottom: 0; }
 }
 
-/* Home: tasks as rows divided by rules, not boxed cards. */
-.tasks { border-top: var(--border-width) solid var(--color-black); margin: var(--spacing-l) 0 var(--spacing-xl); }
-.task { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-m); flex-wrap: wrap;
-  padding: var(--spacing-m) 0; border-bottom: 1px solid var(--color-black-20); }
-.task.stacked { display: block; }
-.task > div { flex: 1 1 28rem; }
-.task h2 { font-size: var(--fontsize-heading-s); margin: 0 0 var(--spacing-2-xs); }
-.task p { margin: 0; max-width: 42rem; }
-.task > .button { flex: none; min-width: 15rem; text-align: center; }
+/* Home */
 .home-search-label { font-weight: 400; margin: 0 0 var(--spacing-2-xs); }
 .measure { max-width: 46rem; }
 
@@ -187,7 +179,7 @@ table.fit td { padding-right: var(--spacing-l); }
   table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; overflow: visible; }
   table.stack tr { padding: var(--spacing-xs) 0; border-bottom: 1px solid var(--color-black-20); }
   table.stack td { border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; }
-  .task > .button { width: 100%; min-width: 0; }
+  table.costs td:first-child { font-weight: 500; }
   .grid.two, .grid.three { grid-template-columns: 1fr; }
   .search-big { max-width: none; }
   .search-big input { min-width: 0; }

@@ -137,50 +137,71 @@ function needSignIn(next) {
 
 async function home() {
   app.innerHTML = h`
-    <h1>Register your business once.</h1>
-    <p class="lead">Register with the Secretary of State, open Department of Revenue tax accounts, and get your local
-      business license in a single application. Renew, reinstate, and track everything in one place.</p>
-    <p><a href="#/tour">Take the 5-minute tour</a>: see what each agency receives and how data moves across the exchange.</p>
+    <h1>Register, renew or reinstate a business</h1>
+    <p class="lead">Use this service to register a business with the Absaroka Secretary of State, open tax accounts with
+      the Department of Revenue and apply for a city or county business license. You answer one set of questions and
+      each agency gets the part it needs.</p>
+    <p>You can also use it to:</p>
+    <ul class="measure">
+      <li>file the annual reports, tax returns and license renewals your business owes</li>
+      <li>reinstate a business the state has dissolved</li>
+      <li>let a bookkeeper, filing service or AI assistant file for you</li>
+    </ul>
+    <p class="row"><a class="button" href="#/start">Register a business</a>
+      <a href="#/mine">Sign in to renew or reinstate</a></p>
 
-    <div class="tasks">
-      <section class="task stacked">
-        <h2>Look up a business</h2>
-        <form id="s" role="search">
-          <label for="home-q" class="home-search-label">Search by business name or Absaroka Business Identifier (ABI)</label>
-          <div class="search-big"><input id="home-q" name="q"><button>Search</button></div>
-        </form>
-      </section>
-      <section class="task">
-        <div>
-          <h2>Start a business</h2>
-          <p>Check what your business needs in your city or county, then apply to every required agency with one form.</p>
-        </div>
-        <a class="button" href="#/start">Start an application</a>
-      </section>
-      <section class="task">
-        <div>
-          <h2>Renew or reinstate</h2>
-          <p>View every overdue report, tax return, and local license for your business, and file them all together.</p>
-        </div>
-        <a class="button secondary" href="#/mine">Go to My businesses</a>
-      </section>
-      <section class="task">
-        <div>
-          <h2>Authorize a bookkeeper or software</h2>
-          <p>Let a bookkeeper, filing service, or AI assistant file on your behalf. You control which filings they can
-            submit and can revoke access anytime.</p>
-        </div>
-        <a class="button secondary" href="#/mine">Manage access</a>
-      </section>
-    </div>
+    <section class="card measure">
+      <h2>Look up a business</h2>
+      <form id="s" role="search">
+        <label for="home-q" class="home-search-label">Search by business name or Absaroka Business Identifier (ABI)</label>
+        <div class="search-big"><input id="home-q" name="q"><button>Search</button></div>
+      </form>
+    </section>
 
-    <h2>How it works</h2>
-    <div class="measure">
-    <p>Each agency keeps its own records and sets its own rules. When you submit an application, this portal routes each
-      agency's piece over the state data exchange and tracks each approval separately.</p>
-    <p>Cities and counties join the exchange individually. Right now, City of Kettle Butte and Kettle Butte County are
-      live. <a href="#/exchange">Inspect the messages one application sends</a>.</p>
-    </div>`;
+    <section class="card measure">
+      <h2>What it costs</h2>
+      <table class="fit stack costs">
+        <tr><td>Registering with the Secretary of State</td><td>$50 for an LLC, $75 for a corporation, $5 for a trade name</td></tr>
+        <tr><td>Department of Revenue tax accounts</td><td>Free</td></tr>
+        <tr><td>City of Kettle Butte business license</td><td>$40 to $200 a year, depending on how many people work in the city</td></tr>
+        <tr><td>Kettle Butte County business registration</td><td>$25 a year, or $10 for a home-based business</td></tr>
+        <tr><td>Annual report</td><td>$10</td></tr>
+        <tr><td>Reinstating a dissolved business</td><td>$100, plus any overdue annual reports</td></tr>
+      </table>
+    </section>
+
+    <section class="card measure">
+      <h2>How long it takes</h2>
+      <p>The application has four steps. Most parts are approved as soon as you send them. Some
+        businesses need an agency to review them first, such as a health inspection for food service in Kettle Butte or a
+        road access review in the county. Your application shows each agency's decision as it arrives.</p>
+    </section>
+
+    <section class="card measure">
+      <h2>What you'll need</h2>
+      <ul>
+        <li>the business name and type (LLC, corporation, sole proprietor and so on)</li>
+        <li>the business address, with its ZIP+4 if you know it</li>
+        <li>the name and address of the registered agent</li>
+        <li>the names of the owners or officers</li>
+        <li>what the business does, how many people work there, and whether it sells taxable goods</li>
+      </ul>
+    </section>
+
+    <section class="card measure">
+      <h2>Where local licenses are included</h2>
+      <p>Every Absaroka business can register with the state and the Department of Revenue here. Local licenses are
+        included only where the city or county has joined: the City of Kettle Butte and Kettle Butte County. Anywhere else,
+        the application tells you to get the local license from the city or county directly.</p>
+    </section>
+
+    <section class="card measure">
+      <h2>How it works</h2>
+      <p>Each agency keeps its own records and sets its own rules. When you submit an application, this portal routes each
+        agency's piece over the state data exchange and tracks each approval separately.
+        <a href="#/exchange">Inspect the messages one application sends</a>.</p>
+      <p>New to this demo? <a href="#/tour">Take the 5-minute tour</a> to see what each agency receives.</p>
+    </section>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
 }
 

@@ -61,8 +61,8 @@ const TOUR = [
     title: "Welcome to Absaroka",
     hash: () => "#/",
     target: () => document.querySelector(".mainnav"),
-    body: () => h`<p>Absaroka is a made-up US state. This site is a working model of a portal where a business owner deals
-      with the state, the tax department and local government in one place.</p>
+    body: () => h`<p>Absaroka is a made-up US state. This site is a working model of a state portal where a business owner
+      registers and renews with the state, the tax department and local government through one application.</p>
       <p>Each of those agencies keeps its own computer system and its own records. The portal keeps none of them. It
       sends requests to each agency over a shared data exchange that connects their systems.</p>
       <p>The tour takes about five minutes. It signs in, fills in forms and presses some buttons for you. You can click
@@ -148,7 +148,7 @@ const TOUR = [
       <p>Open <strong>Where this came from</strong> at the bottom to see which agency supplied each part.</p>`,
   },
   {
-    title: "Renew everything at once",
+    title: "Renew with three agencies in one filing",
     enter: async () => actAs("P-100005"),
     hash: () => `#/due/${GRACE_ABI}`,
     target: () => document.querySelector("#f") || document.querySelector("main h1"),

@@ -1,6 +1,6 @@
 # One Stop Business Portal (OSBP)
 
-A working proof of concept of **"form a business once."** Someone registers or reinstates a business
+A working proof of concept of a state business portal. Someone registers or reinstates a business
 across several independent government systems without entering the same information twice. An
 application the owner authorizes can do the same through an API.
 

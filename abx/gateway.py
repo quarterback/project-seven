@@ -53,7 +53,7 @@ app = FastAPI(
     openapi_tags=[
         {"name": "Look up", "description": "Public business search and place lookup. No sign-in needed."},
         {"name": "Sign in", "description": "Demonstration sign-in for people and API clients. Not production identity."},
-        {"name": "Register", "description": "The common application: register a new business with every authority at once."},
+        {"name": "Register", "description": "The common application: register a new business with the state, Revenue and the local authority in one application."},
         {"name": "Renew and reinstate", "description": "Outstanding requirements, renewals and reinstatements."},
         {"name": "Authority", "description": "Owners grant third-party software authority for specific transactions."},
         {"name": "Under the hood", "description": "The exchange, its participants and the trace of a transaction."},
