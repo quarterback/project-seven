@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-seven-transactions"
+version = "0.1.0"
+description = "Durable transaction lifecycle and attributable receipts across organizations"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+license = {file = "LICENSE"}
+
+[project.urls]
+Repository = "https://github.com/quarterback/project-seven"
+
+[project.scripts]
+p7-transactions = "p7_transactions.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["p7_transactions", "p7_transactions.*"]
+namespaces = false
