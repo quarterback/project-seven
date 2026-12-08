@@ -63,9 +63,13 @@ The complete synthetic [Open311 example](examples/open311.py) demonstrates lost 
 - Resident disputes and withdrawals without erasing the institutional record; incompatible terminal assertions and institution references remain visible.
 - Read-only snapshots and replay from stored receipts. Older progress receipts cannot regress a terminal result.
 
+### Trafficlyte integration
+
+The [reference adapter](integrations/trafficlyte/README.md) invokes the actual Trafficlyte SDK at a pinned source revision. It gates each submission attempt and retry, stores the resulting authorization receipt, and independently checks the receiving policy before accepting. The example runs locally with synthetic consent records and simulated transport; the core transaction SDK remains dependency-free.
+
 ### Responsibility boundaries
 
-Trafficlyte or another host authorization service decides whether the action is permitted. The host authenticates actors, verifies receipt integrity, enforces delegation scope/revocation before sending, and passes trusted identifiers and references into the journal. Project Seven does not independently verify those facts; an actor string is not authentication. X-Road is a potential transport, not required by this library. The recipient independently authorizes execution and enforces idempotency.
+Trafficlyte (used in the reference adapter) or another host authorization service decides whether the action is permitted. The host authenticates actors, verifies receipt integrity, enforces delegation scope/revocation before sending, and passes trusted identifiers and references into the journal. Project Seven does not independently verify those facts; an actor string is not authentication. X-Road is a potential transport, not required by this library. The recipient independently authorizes execution and enforces idempotency.
 
 The local SQLite ledger is not a distributed consensus system, signed audit log, production security guarantee, or exactly-once delivery mechanism. Receipt IDs are globally unique within the database. The host must preserve them on replay. A dispute is a separate resident assertion; conflicting official outcomes have no automatic adjudication. The first institutional reference is retained for correlation while conflicting references are reported. The journal processes append order, not remote clock order; timestamps are recorded but do not determine truth. No data minimization/encryption or network federation is provided. Use synthetic records only for this prototype.
 
