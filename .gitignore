@@ -1,4 +1,13 @@
-var/
 __pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+var/
 *.pyc
 .pytest_cache/

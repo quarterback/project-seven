@@ -160,6 +160,10 @@ and `trace`. Standard library only.
 | `data/absaroka.json` | Pinned copy of the shared geography (`tools/absaroka_sync.py` updates it) |
 | `docs/` | Architecture, filing API, X-Road investigation, reference systems, and the original PRD |
 
+## Transaction lifecycle SDK
+
+The standalone Python SDK and its Trafficlyte integration remain available alongside the exchange. See the [SDK documentation](docs/transaction-sdk.md) for installation, examples and tests. The business exchange currently uses its own filing and authority services; the SDK is not wired into those services.
+
 ## Documents
 
 - [Architecture](docs/architecture.md): participants, messages, receipts and how authority is checked

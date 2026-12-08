@@ -1,0 +1,31 @@
+name: Trafficlyte integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Checkout pinned Trafficlyte source
+        uses: actions/checkout@v4
+        with:
+          repository: quarterback/trafficlyte
+          ref: 52baec3cf93a7bebba1ae9a4193472907ef573a2
+          path: upstream-trafficlyte
+          persist-credentials: false
+      - run: npm install --prefix upstream-trafficlyte
+      - run: npm test --prefix upstream-trafficlyte
+      - run: python -m pip install .
+      - name: Run cross-language integration
+        env:
+          TRAFFICLYTE_SDK: ${{ github.workspace }}/upstream-trafficlyte/dist/index.js
+        run: |
+          python -m unittest discover -s integrations/trafficlyte -v
+          python integrations/trafficlyte/demo.py --sdk "$TRAFFICLYTE_SDK"
