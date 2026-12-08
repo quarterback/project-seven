@@ -17,7 +17,7 @@ from typing import Optional
 
 import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -581,10 +581,43 @@ def create_application(body: ApplicationIn, who: Caller = Depends(caller)):
     return application_view(store.one("SELECT * FROM applications WHERE application_id = ?", app_id))
 
 
+def refresh_pending(row):
+    """A local part can wait on the agency's own review (an inspection, say). Ask the agency again so the
+    application shows its decision once it is made."""
+    parts = json.loads(row["parts"])
+    changed = False
+    for p in parts:
+        rec = (p.get("receipt") or {}).get("record") or {}
+        if p["status"] != "pending" or not p.get("service") or not rec.get("license_no") or not row["abi"]:
+            continue
+        ctx = Context(f"business:{row['abi']}", row["actor"], "business.read", None, row["correlation"])
+        try:
+            lics = exchange.get(p["service"], "/licenses", ctx, abi=row["abi"])["licenses"]
+        except ExchangeError:
+            continue
+        lic = next((l for l in lics if l["license_no"] == rec["license_no"]), None)
+        if not lic or lic["status"] in ("pending_review", "pending"):
+            continue
+        ok = lic["status"] == "active"
+        p["status"] = "approved" if ok else "rejected"
+        p["receipt"] = {**p["receipt"], "status": p["status"],
+                        "record": {**rec, "status": lic["status"], "expires_on": lic.get("expires_on")},
+                        "messages": p["receipt"].get("messages", []) + [
+                            f"{p['authority']} issued license {rec['license_no']} after its review." if ok
+                            else f"{p['authority']} denied license {rec['license_no']} after its review."],
+                        "next_steps": []}
+        p["at"] = now_iso()
+        changed = True
+    if changed:
+        save(row["application_id"], parts)
+        row = store.one("SELECT * FROM applications WHERE application_id = ?", row["application_id"])
+    return row
+
+
 @app.get("/api/v1/applications/{app_id}", tags=["Register"])
 def get_application(app_id: str, who: Caller = Depends(caller)):
     require(who)
-    return application_view(get_row(app_id, who))
+    return application_view(refresh_pending(get_row(app_id, who)))
 
 
 @app.post("/api/v1/applications/{app_id}/submit", tags=["Register"])
@@ -747,7 +780,7 @@ def my_activity(who: Caller = Depends(caller)):
     """Applications and filings this caller started."""
     require(who)
     rows = store.all("SELECT * FROM applications WHERE actor = ? OR principal = ? ORDER BY created_at DESC LIMIT 50", who.sub, who.sub)
-    return {"results": [application_view(r) for r in rows]}
+    return {"results": [application_view(refresh_pending(r) if r["status"] == "pending" else r) for r in rows]}
 
 
 # --- Authority ------------------------------------------------------------------------
@@ -882,5 +915,14 @@ app.mount("/static", StaticFiles(directory=PORTAL), name="static")
 
 
 @app.get("/", include_in_schema=False)
-def index():
-    return FileResponse(PORTAL / "index.html")
+def index(request: Request):
+    # Link previews need absolute URLs for the card image, so fill in the address this page was reached at.
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    html = (PORTAL / "index.html").read_text().replace("{{ORIGIN}}", f"{proto.split(',')[0].strip()}://{host}")
+    return HTMLResponse(html)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(PORTAL / "favicon-32.png", media_type="image/png")

@@ -35,16 +35,34 @@ class ApiError extends Error {
   }
 }
 
+class NetworkError extends Error {}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// A hosted demo can be waking up or restarting. Reads are retried for a while; a send is never repeated,
+// because the first attempt may have reached the server.
 async function api(path, opts = {}) {
+  const method = opts.method || (opts.body !== undefined ? "POST" : "GET");
   const headers = { Accept: "application/json" };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  const r = await fetch(API + path, { method: opts.method || (opts.body !== undefined ? "POST" : "GET"), headers,
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
-  const text = await r.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!r.ok) throw new ApiError(r.status, data);
-  return data;
+  const waits = method === "GET" ? [1000, 2000, 4000, 8000] : [];
+  for (let attempt = 0; ; attempt++) {
+    let r;
+    try {
+      r = await fetch(API + path, { method, headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+    } catch (e) {
+      if (attempt < waits.length) { await sleep(waits[attempt]); continue; }
+      throw new NetworkError(method === "GET"
+        ? "The demo server did not answer. It may be starting up. Wait a few seconds and reload the page."
+        : "The connection dropped before the server answered. Check My businesses to see whether this went through before you send it again.");
+    }
+    if ([502, 503, 504].includes(r.status) && attempt < waits.length) { await sleep(waits[attempt]); continue; }
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = { message: `The server answered with an error (${r.status}).` }; }
+    if (!r.ok) throw new ApiError(r.status, data);
+    return data;
+  }
 }
 
 function qs(params) {
@@ -73,7 +91,12 @@ function badge(status) {
 }
 function loading(msg = "Loading") { app.innerHTML = `<p class="loading">${esc(msg)}…</p>`; }
 function fail(e) {
-  app.innerHTML = h`<div class="notice bad"><strong>Something went wrong.</strong> ${e.message}</div>`;
+  app.innerHTML = e instanceof NetworkError
+    ? h`<div class="notice warn"><strong>Can't reach the demo server.</strong> ${e.message}
+        <p><button id="retry">Try again</button></p></div>`
+    : h`<div class="notice bad"><strong>Something went wrong.</strong> ${e.message}</div>`;
+  const b = document.getElementById("retry");
+  if (b) b.onclick = () => route();
   console.error(e);
 }
 function errorBox(e) { return h`<div class="notice bad">${e.message}</div>`; }

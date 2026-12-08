@@ -12,8 +12,9 @@ COPY abx ./abx
 COPY portal ./portal
 COPY data ./data
 ENV ABX_DATA=/var/abx PYTHONUNBUFFERED=1
-# On its own, the image runs the whole exchange with the reference router: one public port for the
-# portal and filing API, seeded on first start. The X-Road compose file runs each participant instead.
+# On its own, the image runs the whole exchange with the reference router in one Python process: one public
+# port for the portal and filing API, seeded on first start, small enough for a 512 MB machine.
+# The X-Road compose file runs each participant in its own container instead.
 ENV ABX_HOST=0.0.0.0
 EXPOSE 8000
-CMD ["python", "-m", "abx.run"]
+CMD ["python", "-m", "abx.run", "--one-process"]
