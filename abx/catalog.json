@@ -1,0 +1,44 @@
+{
+  "note": "Who is on the exchange, what each provides and who may call it. The reference router enforces this file. scripts in xroad/ register the same members, services and access rights on real Security Servers.",
+  "instance": "AB",
+  "member_classes": {"GOV": "State agencies", "LOC": "Local governments"},
+  "members": [
+    {"class": "GOV", "code": "SOS", "name": "Absaroka Secretary of State", "security_server": "ss-state",
+     "subsystems": [
+       {"code": "REGISTRY", "services": [{"code": "registry", "base_url_env": "ABX_URL_SOS", "default": "http://127.0.0.1:8101/x/registry"}]},
+       {"code": "AUTHORITY", "services": [{"code": "grants", "base_url_env": "ABX_URL_AUTHORITY", "default": "http://127.0.0.1:8105/x/grants"}]},
+       {"code": "PORTAL", "services": []}
+     ]},
+    {"class": "GOV", "code": "DOR", "name": "Absaroka Department of Revenue", "security_server": "ss-state",
+     "subsystems": [
+       {"code": "TAX", "services": [{"code": "tax", "base_url_env": "ABX_URL_DOR", "default": "http://127.0.0.1:8102/x/tax"}]}
+     ]},
+    {"class": "LOC", "code": "KETTLE-BUTTE", "name": "City of Kettle Butte", "security_server": "ss-local",
+     "subsystems": [
+       {"code": "LICENSING", "services": [{"code": "licensing", "base_url_env": "ABX_URL_CITY", "default": "http://127.0.0.1:8103/x/licensing"}]}
+     ]},
+    {"class": "LOC", "code": "KETTLE-BUTTE-COUNTY", "name": "Kettle Butte County", "security_server": "ss-local",
+     "subsystems": [
+       {"code": "LICENSING", "services": [{"code": "licensing", "base_url_env": "ABX_URL_COUNTY", "default": "http://127.0.0.1:8104/x/licensing"}]}
+     ]}
+  ],
+  "access_rights": [
+    {"client": "GOV/SOS/PORTAL", "service": "GOV/SOS/REGISTRY/registry"},
+    {"client": "GOV/SOS/PORTAL", "service": "GOV/SOS/AUTHORITY/grants"},
+    {"client": "GOV/SOS/PORTAL", "service": "GOV/DOR/TAX/tax"},
+    {"client": "GOV/SOS/PORTAL", "service": "LOC/KETTLE-BUTTE/LICENSING/licensing"},
+    {"client": "GOV/SOS/PORTAL", "service": "LOC/KETTLE-BUTTE-COUNTY/LICENSING/licensing"},
+
+    {"client": "GOV/SOS/REGISTRY", "service": "GOV/SOS/AUTHORITY/grants"},
+    {"client": "GOV/SOS/AUTHORITY", "service": "GOV/SOS/REGISTRY/registry"},
+
+    {"client": "GOV/DOR/TAX", "service": "GOV/SOS/AUTHORITY/grants"},
+    {"client": "GOV/DOR/TAX", "service": "GOV/SOS/REGISTRY/registry"},
+
+    {"client": "LOC/KETTLE-BUTTE/LICENSING", "service": "GOV/SOS/AUTHORITY/grants"},
+    {"client": "LOC/KETTLE-BUTTE/LICENSING", "service": "GOV/SOS/REGISTRY/registry"},
+
+    {"client": "LOC/KETTLE-BUTTE-COUNTY/LICENSING", "service": "GOV/SOS/AUTHORITY/grants"},
+    {"client": "LOC/KETTLE-BUTTE-COUNTY/LICENSING", "service": "GOV/SOS/REGISTRY/registry"}
+  ]
+}

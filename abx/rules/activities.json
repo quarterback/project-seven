@@ -1,0 +1,23 @@
+{
+  "note": "The common application's list of business activities. Every authority reads the same codes and applies its own rules to them.",
+  "activities": {
+    "retail": "Retail store",
+    "food_service": "Restaurant, cafe or food service",
+    "alcohol": "Bar, brewery or liquor sales",
+    "tobacco_vape": "Tobacco or vapor products",
+    "fuel": "Fuel station or fuel distribution",
+    "construction": "Construction or trades",
+    "professional": "Professional services",
+    "personal_care": "Salon, barber or personal care",
+    "auto_repair": "Auto repair or body shop",
+    "agriculture": "Farm, ranch or agricultural services",
+    "lodging": "Motel, inn or short-term lodging",
+    "manufacturing": "Manufacturing or workshop",
+    "transport": "Trucking, delivery or transport",
+    "health": "Health care",
+    "child_care": "Child care",
+    "home_services": "Home services (cleaning, landscaping, repair)",
+    "online": "Online sales or services",
+    "other": "Other"
+  }
+}

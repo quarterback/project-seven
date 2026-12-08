@@ -1,0 +1,26 @@
+{
+  "authority": "Kettle Butte County",
+  "note": "Synthetic fees and rules for the demonstration. No payment is collected.",
+  "jurisdiction": {"kind": "county_unincorporated", "county_id": "kettle-butte-county",
+                   "description": "Businesses in unincorporated Kettle Butte County, outside any city's limits"},
+  "registration": {
+    "name": "Kettle Butte County business registration",
+    "term": "July 1 to June 30; every registration expires June 30",
+    "renewal_window_opens": "05-01",
+    "fee_cents": 2500,
+    "home_based_fee_cents": 1000,
+    "late_fee_cents": 1000
+  },
+  "fields": [
+    {"id": "operated_from_residence", "label": "Is the business run from the owner's residence?", "type": "boolean", "required": true, "renewal": true},
+    {"id": "daily_road_traffic", "label": "Will customers, trucks or deliveries use county roads to reach the business every day?", "type": "boolean", "required": true, "renewal": true},
+    {"id": "parcel_number", "label": "Assessor's parcel number, if known", "type": "string", "required": false}
+  ],
+  "reviews": {
+    "road_access": "A commercial site with daily traffic needs a road access review by the County Road Department.",
+    "auto_repair": "Auto repair needs an environmental health review of waste oil and solvent handling.",
+    "fuel": "Fuel storage needs an environmental health review.",
+    "manufacturing": "Manufacturing needs an environmental health review of septic and waste handling."
+  },
+  "legacy_system": "BRS/400 business registration file, installed 1994. Uppercase names, coded fields, dates as YYYYMMDD."
+}

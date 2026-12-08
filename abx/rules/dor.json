@@ -1,0 +1,21 @@
+{
+  "authority": "Absaroka Department of Revenue",
+  "note": "Synthetic rules for the demonstration. No payment is collected.",
+  "registration_fee_cents": 0,
+  "questions": [
+    {"id": "sells_taxable", "label": "Will the business sell goods or services subject to sales tax?", "type": "boolean", "opens": "sales"},
+    {"id": "has_employees", "label": "Will the business pay employees in Absaroka?", "type": "boolean", "opens": "withholding"}
+  ],
+  "accounts": {
+    "sales": {"label": "Sales and use tax permit", "frequency": "quarterly"},
+    "withholding": {"label": "Employer withholding account", "frequency": "quarterly"}
+  },
+  "return_due": "last day of the month after the quarter ends",
+  "late_return_penalty_cents": 500,
+  "review_activities": {
+    "alcohol": "Liquor sales need a spirits tax endorsement, reviewed by the Department before the sales account opens.",
+    "tobacco_vape": "Tobacco and vapor sellers need a cigarette and tobacco tax license, reviewed by the Department.",
+    "fuel": "Fuel sellers and distributors need a motor fuel tax license, reviewed by the Department."
+  },
+  "registration_refused_when": ["the business is administratively dissolved"]
+}
