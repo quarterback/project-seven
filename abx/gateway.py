@@ -924,6 +924,12 @@ def index(request: Request):
     return HTMLResponse(html)
 
 
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    # Served from the root so it can control the whole portal, and never cached so updates reach users.
+    return FileResponse(PORTAL / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return FileResponse(PORTAL / "favicon-32.png", media_type="image/png")

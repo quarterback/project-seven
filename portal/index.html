@@ -8,6 +8,9 @@
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Absaroka">
 <meta name="theme-color" content="#fffbdb">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Absaroka Business Exchange">
@@ -49,11 +52,12 @@
 <main id="app" class="wrap" tabindex="-1"></main>
 <footer class="foot">
   <div class="wrap">
-    Fees are shown but not collected. This portal uses the same
-    <a href="/docs">filing API</a> that authorized software uses.
+    This demo calculates fees without collecting payment. The portal runs on the same public
+    <a href="/docs">filing API</a> available to authorized third-party software.
   </div>
 </footer>
 <script src="/static/app.js"></script>
 <script src="/static/tour.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </body>
 </html>

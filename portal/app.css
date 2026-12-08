@@ -55,8 +55,9 @@ main:focus { outline: none; }
 .foot a { color: var(--color-light-yellow); text-decoration-color: var(--color-tomato); }
 
 /* Surfaces */
-.card { background: var(--paper); border: var(--border-width) solid var(--color-granite-light); border-radius: var(--radius);
-  padding: var(--spacing-m); margin: var(--spacing-s) 0; }
+/* Sections are divided by a rule, not drawn as boxes. */
+.card { background: none; border: 0; border-top: 1px solid var(--color-black-20); border-radius: 0;
+  padding: var(--spacing-m) 0 0; margin: var(--spacing-m) 0; }
 .card > h2:first-child, .card > h3:first-child { margin-top: 0; }
 .grid { display: grid; gap: var(--spacing-m); }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
@@ -158,3 +159,37 @@ body.touring main.wrap { padding-bottom: 22rem; }
 @media (max-width: 720px) {
   .tour { right: 0; bottom: 0; width: 100%; max-height: 48vh; border-left: 0; border-right: 0; border-bottom: 0; }
 }
+
+/* Home: tasks as rows divided by rules, not boxed cards. */
+.tasks { border-top: var(--border-width) solid var(--color-black); margin: var(--spacing-l) 0 var(--spacing-xl); }
+.task { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-m); flex-wrap: wrap;
+  padding: var(--spacing-m) 0; border-bottom: 1px solid var(--color-black-20); }
+.task.stacked { display: block; }
+.task > div { flex: 1 1 28rem; }
+.task h2 { font-size: var(--fontsize-heading-s); margin: 0 0 var(--spacing-2-xs); }
+.task p { margin: 0; max-width: 42rem; }
+.task > .button { flex: none; min-width: 15rem; text-align: center; }
+.home-search-label { font-weight: 400; margin: 0 0 var(--spacing-2-xs); }
+.measure { max-width: 46rem; }
+
+/* Identifiers never break mid-name. */
+td.mono, .mono.nowrap, table.mono td { white-space: nowrap; }
+.search-big button { white-space: nowrap; }
+table.fit { width: auto; }
+table.fit td { padding-right: var(--spacing-l); }
+
+/* Phones (the portal is installable as an app, so this is the main screen for many). */
+@media (max-width: 720px) {
+  .mainnav { flex-wrap: nowrap; overflow-x: auto; gap: var(--spacing-m); min-height: 48px; scrollbar-width: none; }
+  .mainnav::-webkit-scrollbar { display: none; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Two-column reference tables read as one entry per row. */
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; overflow: visible; }
+  table.stack tr { padding: var(--spacing-xs) 0; border-bottom: 1px solid var(--color-black-20); }
+  table.stack td { border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+  .task > .button { width: 100%; min-width: 0; }
+  .grid.two, .grid.three { grid-template-columns: 1fr; }
+  .search-big { max-width: none; }
+  .search-big input { min-width: 0; }
+}
+

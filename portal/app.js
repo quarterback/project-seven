@@ -137,28 +137,50 @@ function needSignIn(next) {
 
 async function home() {
   app.innerHTML = h`
-    <h1>Form a business once.</h1>
-    <p class="lead">Register with the Secretary of State, open tax accounts with the Department of Revenue and get
-      your local license in one application. Renew, reinstate and check status for all of them in one place.</p>
-    <p><a class="button" href="#/tour">Take the guided tour</a> <span class="small muted">About five minutes. It shows
-      what each agency sees and what goes over the exchange.</span></p>
-    <form class="search-big" id="s" role="search">
-      <input name="q" aria-label="Business name or ABI" placeholder="Business name or Absaroka Business Identifier">
-      <button>Search</button>
-    </form>
-    <div class="grid three" style="margin-top:1.5rem">
-      <div class="card"><h3>Start a business</h3><p>Find out what your business needs where it will operate. Then apply to
-        every agency with one form.</p><a href="#/start">Start an application</a></div>
-      <div class="card"><h3>Renew or reinstate</h3><p>See every report, tax return and license your business owes, and file
-        them all at once.</p><a href="#/mine">My businesses</a></div>
-      <div class="card"><h3>Use a bookkeeper or software</h3><p>Let a bookkeeper or filing service file for your business. You choose
-        what it can file, and you can take that permission back at any time.</p><a href="#/mine">Manage access</a></div>
+    <h1>Register your business once.</h1>
+    <p class="lead">Register with the Secretary of State, open Department of Revenue tax accounts, and get your local
+      business license in a single application. Renew, reinstate, and track everything in one place.</p>
+    <p><a href="#/tour">Take the 5-minute tour</a>: see what each agency receives and how data moves across the exchange.</p>
+
+    <div class="tasks">
+      <section class="task stacked">
+        <h2>Look up a business</h2>
+        <form id="s" role="search">
+          <label for="home-q" class="home-search-label">Search by business name or Absaroka Business Identifier (ABI)</label>
+          <div class="search-big"><input id="home-q" name="q"><button>Search</button></div>
+        </form>
+      </section>
+      <section class="task">
+        <div>
+          <h2>Start a business</h2>
+          <p>Check what your business needs in your city or county, then apply to every required agency with one form.</p>
+        </div>
+        <a class="button" href="#/start">Start an application</a>
+      </section>
+      <section class="task">
+        <div>
+          <h2>Renew or reinstate</h2>
+          <p>View every overdue report, tax return, and local license for your business, and file them all together.</p>
+        </div>
+        <a class="button secondary" href="#/mine">Go to My businesses</a>
+      </section>
+      <section class="task">
+        <div>
+          <h2>Authorize a bookkeeper or software</h2>
+          <p>Let a bookkeeper, filing service, or AI assistant file on your behalf. You control which filings they can
+            submit and can revoke access anytime.</p>
+        </div>
+        <a class="button secondary" href="#/mine">Manage access</a>
+      </section>
     </div>
+
     <h2>How it works</h2>
-    <p>Each agency keeps its own records and follows its own rules. The portal sends each agency its part of your
-      application over the state's data exchange, then shows you where each part stands. Cities and counties join the
-      exchange one at a time. So far the City of Kettle Butte and Kettle Butte County have joined.
-      <a href="#/exchange">See the messages one application sends.</a></p>`;
+    <div class="measure">
+    <p>Each agency keeps its own records and sets its own rules. When you submit an application, this portal routes each
+      agency's piece over the state data exchange and tracks each approval separately.</p>
+    <p>Cities and counties join the exchange individually. Right now, City of Kettle Butte and Kettle Butte County are
+      live. <a href="#/exchange">Inspect the messages one application sends</a>.</p>
+    </div>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
 }
 
@@ -706,23 +728,21 @@ async function exchangePage(params) {
       It holds no agency's records. It asks each agency over the exchange, and each agency checks who is acting and
       what they're allowed to do before it answers.</p>
     <p>Exchange: <strong>${x.mode === "x-road" ? "X-Road Security Servers" : "reference router"}</strong> at <span class="mono">${x.exchange_url}</span></p>
-    <form id="t" class="card row">
-      <label for="txn" style="margin:0">Trace a transaction</label>
-      <input id="txn" name="txn" placeholder="txn-…" value="${params.txn || ""}" style="max-width:18rem">
-      <button>Show messages</button>
+    <form id="t">
+      <label for="txn">Trace a transaction</label>
+      <div class="search-big"><input id="txn" name="txn" placeholder="txn-…" value="${params.txn || ""}"><button>Show messages</button></div>
     </form>
     <div id="trace"></div>
-    <div class="grid two">
-      <div class="card"><h2>Participants</h2>
-        <p class="small muted">As the exchange lists them (<span class="mono">listClients</span>).</p>
-        <table>${members.map(m => h`<tr><td class="mono small">${[m.id.member_class, m.id.member_code, m.id.subsystem_code].filter(Boolean).join("/")}</td><td class="small">${m.name}</td></tr>`)}</table>
-      </div>
-      <div class="card"><h2>Who may call whom</h2>
-        <table>${x.access_rights.map(r => h`<tr><td class="mono small">${r.client}</td><td>→</td><td class="mono small">${r.service}</td></tr>`)}</table>
-        <h3>Cities and counties on the exchange</h3>
-        <ul class="small">${x.local_authorities.map(a => h`<li>${a.name}: ${(a.jurisdiction.place_ids || []).join(", ")}</li>`)}</ul>
-      </div>
-    </div>`;
+    <section class="card"><h2>Participants</h2>
+      <p class="small muted">As the exchange lists them (<span class="mono">listClients</span>).</p>
+      <table class="fit stack">${members.map(m => h`<tr><td class="mono small">${[m.id.member_class, m.id.member_code, m.id.subsystem_code].filter(Boolean).join("/")}</td><td class="small">${m.name}</td></tr>`)}</table>
+    </section>
+    <section class="card"><h2>Who may call whom</h2>
+      <table class="fit stack">${x.access_rights.map(r => h`<tr><td class="mono small">${r.client}</td><td class="mono small"><span aria-hidden="true">→ </span>${r.service}</td></tr>`)}</table>
+    </section>
+    <section class="card"><h2>Cities and counties on the exchange</h2>
+      <ul>${x.local_authorities.map(a => h`<li>${a.name}: ${(a.jurisdiction.place_ids || []).join(", ")}</li>`)}</ul>
+    </section>`;
   document.getElementById("t").onsubmit = e => { e.preventDefault(); location.hash = "#/exchange" + qs({ txn: form(e.target).txn.trim() }); };
   if (params.txn) showTrace(params.txn);
 }
@@ -796,6 +816,8 @@ async function route() {
   const [path, query] = (location.hash.slice(1) || "/").split("?");
   const params = Object.fromEntries(new URLSearchParams(query || ""));
   document.querySelectorAll(".mainnav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + path));
+  const current = document.querySelector(".mainnav a.active");
+  if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });   // on phones the nav scrolls sideways
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
     if (m) {
