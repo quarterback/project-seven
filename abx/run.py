@@ -4,6 +4,10 @@ the filing API with its portal, each in its own process.
     python3 -m abx.run              # seed if needed, then start everything
     python3 -m abx.run --reseed     # rebuild the synthetic records first
 
+To serve it publicly (a hosting service, or a server), set ABX_HOST=0.0.0.0. Only the
+portal and filing API listen there; the exchange and the agencies stay on 127.0.0.1.
+The port is ABX_PORT, else PORT (which most hosting services set), else 8000.
+
 The demo clock is fixed at 2026-12-08 unless ABX_TODAY is set, so the seeded
 scenarios (renewals due, a dissolved business, an expired license) always hold.
 """
@@ -25,7 +29,7 @@ PROCESSES = [
     ("city", "abx.services.city:app", 8103),
     ("county", "abx.services.county:app", 8104),
     ("authority", "abx.services.authority:app", 8105),
-    ("gateway", "abx.gateway:app", int(os.environ.get("ABX_PORT", "8000"))),
+    ("gateway", "abx.gateway:app", int(os.environ.get("ABX_PORT") or os.environ.get("PORT") or "8000")),
 ]
 
 
@@ -33,9 +37,10 @@ def start(env=None, quiet=False):
     env = {**os.environ, **(env or {})}
     env.setdefault("ABX_TODAY", DEFAULT_TODAY)
     procs = []
-    processes = [(n, t, int(env.get("ABX_PORT", p)) if n == "gateway" else p) for n, t, p in PROCESSES]
+    processes = [(n, t, int(env.get("ABX_PORT") or env.get("PORT") or p) if n == "gateway" else p) for n, t, p in PROCESSES]
     for name, target, port in processes:
-        cmd = [sys.executable, "-m", "uvicorn", target, "--host", "127.0.0.1", "--port", str(port),
+        host = env.get("ABX_HOST", "127.0.0.1") if name == "gateway" else "127.0.0.1"
+        cmd = [sys.executable, "-m", "uvicorn", target, "--host", host, "--port", str(port),
                "--log-level", "warning" if quiet else "info"]
         procs.append((name, subprocess.Popen(cmd, env=env)))
     for name, target, port in processes:
@@ -69,6 +74,7 @@ def main():
     from .common import DATA
     if args.reseed or not (DATA / "seed.json").exists():
         subprocess.run([sys.executable, "-m", "abx.seed"], check=True)
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))   # hosts stop with SIGTERM
     procs = start()
     print(f"\nAbsaroka Business Exchange is running (demo date {os.environ['ABX_TODAY']}).")
     port = PROCESSES[-1][2]

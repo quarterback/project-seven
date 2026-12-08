@@ -59,6 +59,22 @@ python3 -m abx.run
 Open http://127.0.0.1:8000. The API reference is at http://127.0.0.1:8000/docs. It seeds about 6,000
 businesses on first run; `--reseed` starts over. Set `ABX_PORT` to use another port.
 
+### Put it online
+
+The Docker image on its own runs everything above, with the reference router, as one web service
+on one port (`PORT`, else 8000). It needs about 300 MB of memory and starts in seconds, seeding
+fresh data when its disk is empty.
+
+- **Render:** the repository has a blueprint, `render.yaml`. In Render choose **New → Blueprint**,
+  pick this repository and branch, and apply. The free plan sleeps after a period without visitors
+  and starts again on the next visit (with fresh data, as its disk does not persist).
+- **Anywhere else that runs a Dockerfile** (Fly.io, Railway, a server with Docker): build the image
+  and run it with port 8000 published, for example `docker run -p 8000:8000 <image>`.
+
+Everyone who opens it sees the same data and can sign in as any demonstration person, so it suits
+showing the design to a few people. To start over with fresh data, start a new container (on Render,
+restart or redeploy the service).
+
 ### Real X-Road (Docker)
 
 ```bash
@@ -140,6 +156,7 @@ and `trace`. Standard library only.
 | `clients/` | Example third-party client (standard library only) |
 | `agents/` | MCP server for AI agents (standard library only) |
 | `xroad/` | X-Road compose file, configuration and setup script |
+| `render.yaml` | Render blueprint for putting the single-service version online |
 | `data/absaroka.json` | Pinned copy of the shared geography (`tools/absaroka_sync.py` updates it) |
 | `docs/` | Architecture, filing API, X-Road investigation, reference systems, and the original PRD |
 
