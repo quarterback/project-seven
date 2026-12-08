@@ -1,1 +1,133 @@
-# project-seven
+# Absaroka Business Exchange
+
+A working proof of concept of **"form a business once."** Someone registers or reinstates a business
+across several independent government systems without entering the same information twice. An
+application the owner authorizes can do the same through an API.
+
+Absaroka is a fictional state. Its geography comes from
+[quarterback/absaroka](https://github.com/quarterback/absaroka): 105 counties and about 625 cities at
+roughly the scale of Kansas. Every business, person, license, tax account and fee here is synthetic.
+None of it describes a real government, business or person.
+
+## What it shows
+
+Three kinds of institution run their own services, each with its own database, API and rules. None of
+them reads another's database.
+
+| Authority | Decides | Exchange service |
+|---|---|---|
+| Secretary of State | Entity registration, annual reports, administrative dissolution and reinstatement. Also runs the **authority register** (who may act for whom). | `GOV/SOS/REGISTRY/registry`, `GOV/SOS/AUTHORITY/grants` |
+| Department of Revenue | Tax accounts, returns, tax standing | `GOV/DOR/TAX/tax` |
+| City of Kettle Butte | City business license: calendar year, fees by employee count, health inspection for food service | `LOC/KETTLE-BUTTE/LICENSING/licensing` |
+| Kettle Butte County | County registration for unincorporated places: July–June term, road and environmental reviews. Runs on a **legacy database behind an adapter**. | `LOC/KETTLE-BUTTE-COUNTY/LICENSING/licensing` |
+
+These sit on an exchange. It is **real [X-Road](https://x-road.global/) 7** (Central Server, test CA and
+two Security Servers, unmodified NIIS images), or, for development and tests, a small reference router
+that implements the same REST routing. On top of the exchange:
+
+- **Search** by name, ABI (Absaroka Business Identifier), location or status. One business view is
+  assembled from every authority, and each part says where it came from.
+- **The common application.** One shared record, standard transactions (`business.form`,
+  `tax.register`, `license.apply`) and the local authority's own extra questions. The portal finds the
+  local authority from the business's place by asking the exchange who offers licensing and what each
+  covers; no county or city is configured in the portal. One status comes back, built from each
+  authority's receipt.
+- **Renewal and reinstatement.** Everything due, from every authority, cleared in one filing. State
+  standing, tax standing and local license status stay separate, because separate authorities decide them.
+- **Delegated filing.** An owner grants a bookkeeper or filing software specific actions for a period.
+  The software uses the same API as the portal. Every agency checks the grant with the authority
+  register before it acts. Each message carries the principal, the actor, the grant and a correlation id.
+- **Under the hood.** Every exchange message behind a transaction, and each agency's own console with its
+  review queue.
+
+Fees are calculated and shown but never collected. Identity verification, payments, interstate
+federation, a general authorization platform and monitoring are out of scope.
+
+## Run it
+
+### Quick: reference router (Python only)
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m abx.run
+```
+
+Open http://127.0.0.1:8000. The API reference is at http://127.0.0.1:8000/docs. It seeds about 6,000
+businesses on first run; `--reseed` starts over. Set `ABX_PORT` to use another port.
+
+### Real X-Road (Docker)
+
+```bash
+cd xroad
+docker compose up -d
+python3 setup.py
+```
+
+`setup.py` configures the X-Road instance `AB` through the Central Server and Security Server REST
+APIs, following the NIIS workshop guide's steps. It takes about ten minutes, mostly waiting for global
+configuration to reach the Security Servers. It is safe to run again. Then open http://localhost:8000.
+The services, portal and API are the same; only the exchange underneath differs. See
+[docs/xroad-investigation.md](docs/xroad-investigation.md).
+
+Call a service through a Security Server yourself:
+
+```bash
+curl -H 'X-Road-Client: AB/GOV/SOS/PORTAL' http://localhost:1080/r1/AB/GOV/SOS/REGISTRY/registry/capabilities
+```
+
+### Tests
+
+```bash
+python3 -m pytest tests
+```
+
+The tests start the reference-router stack on port 8010 with fresh data and walk through each scenario.
+
+## The demonstration people
+
+Sign in as any of them from the portal (choose **Sign in**). The date is fixed at 2026-12-08 so the
+stories hold. `ABX_TODAY` changes it.
+
+| Person | Story |
+|---|---|
+| Dana Whitaker | Starting a bakery in Kettle Butte: state, tax and city in one application, with a city health inspection pending |
+| Luis Ortega | Ortega Saddle and Tack: delinquent with the state, two sales tax returns behind, city license expired. One filing clears all three. |
+| June Albrecht | High Plains Welding in Two Forks: administratively dissolved. Reinstatement, missing withholding returns and a lapsed county registration. |
+| Marcus Bell | Bell Prairie Seed in Halvorsen: Halvorsen is not on the exchange, so the portal says so instead of pretending |
+| Grace Lindqvist | Lindqvist Bookbinding: has authorized Mercer Bookkeeping to file for it |
+
+Third-party software:
+
+```bash
+python3 clients/mercer_bookkeeping.py          # what Mercer would file for its clients
+python3 clients/mercer_bookkeeping.py --file   # file it
+```
+
+## Repository
+
+| Path | What |
+|---|---|
+| `abx/services/` | The institutions: `sos.py` (registry), `authority.py` (authority register), `dor.py`, `city.py`, `county.py` (adapter) with `county_legacy.py` (the old system) |
+| `abx/rules/` | Each authority's fees, terms, questions and reviews, as data |
+| `abx/gateway.py` | The public filing API and portal backend: one participant on the exchange |
+| `abx/router.py` | Reference router: the X-Road REST routing subset, for development |
+| `abx/catalog.json` | Members, subsystems, services and access rights. The router enforces it; `xroad/setup.py` registers it in X-Road. |
+| `abx/seed.py` | Deterministic synthetic records |
+| `portal/` | The portal: static HTML and JavaScript, no build step |
+| `clients/` | Example third-party client (standard library only) |
+| `xroad/` | X-Road compose file, configuration and setup script |
+| `data/absaroka.json` | Pinned copy of the shared geography (`tools/absaroka_sync.py` updates it) |
+| `docs/` | Architecture, filing API, X-Road investigation, reference systems, and the original PRD |
+
+## Documents
+
+- [Architecture](docs/architecture.md): participants, messages, receipts and how authority is checked
+- [Filing API](docs/filing-api.md): for third-party software
+- [X-Road investigation](docs/xroad-investigation.md): what running on real X-Road took
+- [Reference systems](docs/reference-systems.md): Washington's Business Licensing Service, Finland's YTJ and X-Road
+- [Delegated Authority Exchange PRD](docs/delegated-authority-exchange.md): the longer-term direction
+
+## License
+
+The X-Road configuration in `xroad/` is adapted from the NIIS X-Road 7 workshop (MIT,
+`xroad/LICENSE-x-road-7-workshop`).

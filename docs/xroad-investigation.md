@@ -5,6 +5,24 @@ can carry the Absaroka Business Exchange without significant modification. Short
 **yes.** The services run unchanged on real X-Road Security Servers. The X-Road software is
 not modified or forked; only the workshop's configuration and compose file are adapted.
 
+## Result
+
+Verified in this environment, on X-Road 7.8.3:
+
+- `xroad/setup.py` takes a fresh stack to a configured instance with no clicks: four members, seven
+  subsystems including `MANAGEMENT`, five REST services and the thirteen access rights from the catalog.
+  It takes about ten minutes, most of it waiting for each Security Server to download new global
+  configuration after a registration.
+- The portal's flows run end to end through the Security Servers: registration (state, tax and city
+  in one application), Luis's renewal across three authorities, and Mercer Bookkeeping filing under a
+  grant. Calls cross both directions between `ss-state` and `ss-local`. A renewal is 22 exchange
+  messages, each carrying an `X-Road-Id` and logged by the Security Servers at both ends.
+- The `listClients` metaservice from a real Security Server has the shape the reference router
+  imitates, so discovery of local authorities works unchanged.
+- No Absaroka service changed to move from the router to X-Road. Each message takes longer: about
+  100–250 ms on X-Road against 4–20 ms on the router in this sandbox. Signing, time-stamping and mutual
+  TLS account for the difference, and it matters only because one renewal makes about 20 messages.
+
 ## What runs
 
 `xroad/compose.yaml` starts, from unmodified NIIS images:

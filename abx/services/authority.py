@@ -7,8 +7,12 @@ portal and filing API do that and name the actor.
 
 An actor may act when
   - it is the principal itself (a person acting for themselves),
-  - it is a person the registry lists as a governor of the business, or
-  - it holds an unexpired, unrevoked grant from such a person, for that action.
+  - it is a person the registry lists as a governor of the business,
+  - it holds an unexpired, unrevoked grant from such a person, for that action, or
+  - it formed the business under a founder's grant (principal person:<id>) that lists the
+    action, and that founder is a governor. This lets software that registers a business
+    finish the same application (tax accounts, local license) for the new business. It
+    covers only the business formed under that grant, not the founder's other businesses.
 
 Exchange API (mounted at /x/grants, reached as GOV/SOS/AUTHORITY/grants).
 """
@@ -53,14 +57,13 @@ receiving_middleware(app, "authority")
 X = "/x/grants"
 
 
-def governors_of(abi, ctx):
+def registry_governors(abi, ctx):
     try:
-        data = exchange.get("GOV/SOS/REGISTRY/registry", f"/entities/{abi}/governors", ctx.with_action("registry.read"))
+        return exchange.get("GOV/SOS/REGISTRY/registry", f"/entities/{abi}/governors", ctx.with_action("registry.read"))
     except ExchangeError as e:
         if e.status == 404:
             return None
         raise
-    return {g["person_id"] for g in data["governors"] if g["person_id"]}
 
 
 def grant_view(g):
@@ -75,12 +78,22 @@ def decide(principal, actor, action, grant_id, ctx):
         return False, "incomplete", "principal, actor and action are required", None
     if principal == actor:
         return True, "self", "The actor is acting for themselves.", None
-    if principal.startswith("business:") and actor.startswith("person:"):
-        govs = governors_of(principal.removeprefix("business:"), ctx)
-        if govs is None:
+    reg = None
+    if principal.startswith("business:"):
+        reg = registry_governors(principal.removeprefix("business:"), ctx)
+        if reg is None:
             return False, "unknown_principal", "No such business.", None
-        if actor.removeprefix("person:") in govs:
+        govs = {g["person_id"] for g in reg["governors"] if g["person_id"]}
+        if actor.startswith("person:") and actor.removeprefix("person:") in govs:
             return True, "governor", "The actor is a governor of the business on the Secretary of State's record.", None
+        formed = reg.get("formation") or {}
+        if formed.get("grant_id") and formed.get("actor") == actor and (not grant_id or grant_id == formed["grant_id"]):
+            g = store.one("SELECT * FROM grants WHERE grant_id = ?", formed["grant_id"])
+            if g and g["actor"] == actor and g["principal"].removeprefix("person:") in govs:
+                v = grant_view(g)
+                if v["active"] and (action in v["actions"] or (action == "requirements.read" and READ_WITH & set(v["actions"]))):
+                    return True, "formation_grant", (f"{actor} formed this business under grant {g['grant_id']} from "
+                                                     f"{g['principal']}, a governor, which allows {action}."), v
     candidates = store.all("SELECT * FROM grants WHERE principal = ? AND actor = ?" + (" AND grant_id = ?" if grant_id else ""),
                            principal, actor, *([grant_id] if grant_id else []))
     for g in candidates:

@@ -312,7 +312,7 @@ class Seeder:
                            owner=("P-100005", "Grace Lindqvist"), employees=0, sells=True, missing_returns=1)
         self.special["lindqvist"] = abi
         self.featured.append({"person_id": "P-100005", "name": "Grace Lindqvist", "abi": abi,
-                              "story": "Lindqvist Bookbinding in Kettle Butte has an annual report, a sales tax return and a city license renewal coming due. She has authorized Mercer Bookkeeping to handle them."})
+                              "story": "Lindqvist Bookbinding in Kettle Butte has an annual report and a city license renewal coming due and one sales tax return overdue. Grace has authorized Mercer Bookkeeping to handle them."})
 
     def local_records(self):
         on, r = self.on, self.rng

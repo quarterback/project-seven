@@ -276,7 +276,9 @@ def entity(abi: str):
 @app.get(X + "/entities/{abi}/governors")
 def governors(abi: str):
     get_entity(abi)
-    return {"abi": abi, "governors": store.all("SELECT person_id, name, role FROM governors WHERE abi = ?", abi)}
+    formed = store.one("SELECT actor, grant_id, filed_on FROM filings WHERE abi = ? AND kind = 'formation'", abi)
+    return {"abi": abi, "governors": store.all("SELECT person_id, name, role FROM governors WHERE abi = ?", abi),
+            "formation": {"actor": formed["actor"], "grant_id": formed["grant_id"], "filed_on": formed["filed_on"]} if formed else None}
 
 
 @app.get(X + "/entities/{abi}/requirements")

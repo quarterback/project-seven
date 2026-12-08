@@ -204,6 +204,38 @@ def test_delegated_filing_by_third_party_software(env):
     assert {"sos", "dor", "city"} <= asked
 
 
+def test_software_registers_a_business_for_a_founder(env):
+    """A founder authorizes filing software to form a business. The grant names the founder, because the business
+    does not exist yet; it carries to that one new business for the actions it lists, and to nothing else."""
+    c = env
+    dana = sign_in(c, "P-100001")
+    g = c.post("/grants", headers=dana, json={"principal": "person:P-100001", "client_id": "prairie-filing",
+                                               "actions": ["business.form", "tax.register", "license.apply"], "days": 30}).json()
+    prairie = client_token(c, "prairie-filing", "demo-prairie-secret")
+    body = {"on_behalf_of": "person:P-100001", "local_fields": {"operated_from_residence": False, "daily_road_traffic": True},
+            "business": {"legal_name": "Two Forks Feed and Seed LLC", "entity_type": "llc",
+                         "principal_address": {"line1": "14 Rail Spur Road", "place_id": "two-forks", "zip": "57805"},
+                         "registered_agent": {"name": "Dana Whitaker", "line1": "14 Rail Spur Road", "place_id": "two-forks", "zip": "57805"},
+                         "governors": [{"name": "Dana Whitaker", "role": "member", "person_id": "P-100001"}],
+                         "activity": {"code": "agriculture"}, "employees": 2, "sells_taxable": True}}
+    app = c.post("/applications", headers=prairie, json=body).json()
+    assert app["actor"] == "client:prairie-filing" and app["principal"] == "person:P-100001"
+    assert app["status"] in ("complete", "pending"), app["parts"]       # the county reviews daily road traffic
+    assert all(p["status"] in ("approved", "pending") for p in app["parts"])
+    assert {p["receipt"]["grant"] for p in app["parts"]} == {g["grant_id"]}
+    abi = app["abi"]
+    # The grant did not list annual reports, so the authority register will not let the software file one.
+    def verify(principal, action):
+        return httpx.get("http://127.0.0.1:8100/r1/AB/GOV/SOS/AUTHORITY/grants/verify", headers={"X-Road-Client": "AB/GOV/DOR/TAX"},
+                         params={"principal": principal, "actor": "client:prairie-filing", "action": action}).json()
+    assert verify(f"business:{abi}", "tax.register")["basis"] == "formation_grant"
+    assert verify(f"business:{abi}", "annual_report.file")["allowed"] is False
+    # Nor does it reach Dana's other businesses: only the one formed under it.
+    other = c.post("/applications", headers=dana, json={**body, "on_behalf_of": None,
+                                                        "business": {**body["business"], "legal_name": "Dana Second Venture LLC"}}).json()
+    assert c.get(f"/businesses/{other['abi']}/requirements", headers=prairie).status_code == 403
+
+
 def test_software_without_a_grant_is_refused(env):
     c = env
     abi = personas(c)["P-100004"]["abi"]
