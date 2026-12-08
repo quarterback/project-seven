@@ -125,6 +125,8 @@ def _project(tx, receipts):
             cancellation_requested = True
     if len(terminal_receipts) > 1:
         conflicts.append({"code": "INSTITUTION_OUTCOME_CONFLICT", "outcomes": terminal_receipts})
+    # A late receipt for an old attempt cannot settle a newer in-flight attempt.
+    uncertain = active is not None and attempts[active] in ("in_flight", "submitted", "uncertain")
     findings = list(conflicts)
     if uncertain:
         findings.append({"code": "DELIVERY_UNCONFIRMED", "attempt_id": active})
@@ -134,7 +136,7 @@ def _project(tx, receipts):
         findings.append({"code": "RESIDENT_DISPUTE_OPEN", "receipt_ids": list(disputes)})
     # A conflicting official outcome is never silently replaced by a later assertion.
     effective = "disputed" if disputes or conflicts else status
-    retry = bool(official is None and not conflicts and not uncertain and
+    retry = bool(official is None and not conflicts and not disputes and not uncertain and
                  active and attempts[active] == "not_received" and status != "failed")
     return {"schema": VERSION, "transaction": tx, "status": effective,
             "institution_status": official if len(terminal_receipts) <= 1 else None,

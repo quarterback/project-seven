@@ -139,6 +139,21 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(s["status"],"disputed")
         self.assertFalse(s["retry_eligible"])
 
+    def test_late_old_receipt_does_not_settle_new_attempt(self):
+        self.start()
+        self.emit("lookup","city","not_received",attempt_id="a1",reference="lookup-1")
+        self.emit("retry","processor","attempt_started",attempt_id="a2")
+        s=self.official("late","acknowledged")
+        self.assertEqual(s["status"],"disputed")
+        self.assertTrue(s["delivery_uncertain"])
+        self.assertFalse(s["retry_eligible"])
+
+    def test_open_dispute_blocks_retry(self):
+        self.start()
+        self.emit("lookup","city","not_received",attempt_id="a1",reference="lookup-1")
+        s=self.emit("dispute","resident","disputed",note="Request location wrong")
+        self.assertFalse(s["retry_eligible"])
+
     def test_missing_timestamp_and_unknown_attempt(self):
         with self.assertRaises(TransactionError):
             self.ledger.create(**{**self.args,"timestamp":"yesterday"})

@@ -59,7 +59,7 @@ The complete synthetic [Open311 example](examples/open311.py) demonstrates lost 
 - Attributed receipts with actor, transaction, delegation, timestamp, evidence references and optional integrity reference.
 - Created, validated, submitted, acknowledged, accepted, pending, fulfilled, denied, cancelled, failed and disputed states.
 - Write-ahead attempt journal, uncertainty after interruption, no blind resubmission.
-- An institution's explicit not-received lookup can make another attempt eligible. The recipient must still deduplicate the original stable request key. The SDK never sends a request or retries automatically.
+- An institution's explicit not-received lookup can make another attempt eligible. The recipient must still deduplicate the original stable request key. The SDK never sends a request or retries automatically. The host must coordinate dispatch ownership; replaying an already-recorded attempt is not permission to send it again. Open disputes block retry eligibility.
 - Resident disputes and withdrawals without erasing the institutional record; incompatible terminal assertions and institution references remain visible.
 - Read-only snapshots and replay from stored receipts. Older progress receipts cannot regress a terminal result.
 
