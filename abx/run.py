@@ -25,7 +25,7 @@ PROCESSES = [
     ("city", "abx.services.city:app", 8103),
     ("county", "abx.services.county:app", 8104),
     ("authority", "abx.services.authority:app", 8105),
-    ("gateway", "abx.gateway:app", 8000),
+    ("gateway", "abx.gateway:app", int(os.environ.get("ABX_PORT", "8000"))),
 ]
 
 
@@ -33,11 +33,12 @@ def start(env=None, quiet=False):
     env = {**os.environ, **(env or {})}
     env.setdefault("ABX_TODAY", DEFAULT_TODAY)
     procs = []
-    for name, target, port in PROCESSES:
+    processes = [(n, t, int(env.get("ABX_PORT", p)) if n == "gateway" else p) for n, t, p in PROCESSES]
+    for name, target, port in processes:
         cmd = [sys.executable, "-m", "uvicorn", target, "--host", "127.0.0.1", "--port", str(port),
                "--log-level", "warning" if quiet else "info"]
         procs.append((name, subprocess.Popen(cmd, env=env)))
-    for name, target, port in PROCESSES:
+    for name, target, port in processes:
         for _ in range(100):
             try:
                 httpx.get(f"http://127.0.0.1:{port}/openapi.json", timeout=1)
@@ -70,8 +71,9 @@ def main():
         subprocess.run([sys.executable, "-m", "abx.seed"], check=True)
     procs = start()
     print(f"\nAbsaroka Business Exchange is running (demo date {os.environ['ABX_TODAY']}).")
-    print("  Portal and filing API   http://127.0.0.1:8000")
-    print("  API reference           http://127.0.0.1:8000/docs")
+    port = PROCESSES[-1][2]
+    print(f"  Portal and filing API   http://127.0.0.1:{port}")
+    print(f"  API reference           http://127.0.0.1:{port}/docs")
     print("  Exchange (router)       http://127.0.0.1:8100/listClients")
     print("Press Ctrl-C to stop.\n")
     try:

@@ -142,11 +142,11 @@ def local_authorities():
     service for its capabilities. Nothing here is configured per county or city."""
     if time.time() - _discovery["at"] < 30 and _discovery["authorities"]:
         return _discovery["authorities"]
-    found = []
+    found, complete = [], True
     try:
         members = exchange.list_clients()["member"]
     except Exception:
-        members = []
+        members, complete = [], False
     for m in members:
         i = m["id"]
         if i.get("object_type") == "SUBSYSTEM" and i.get("member_class") == "LOC" and i.get("subsystem_code") == "LICENSING":
@@ -154,9 +154,11 @@ def local_authorities():
             try:
                 caps = exchange.get(service, "/capabilities")
             except ExchangeError:
+                complete = False
                 continue
             found.append({"service": service, "member": f"LOC/{i['member_code']}", "name": m["name"], "capabilities": caps})
-    _discovery.update(at=time.time(), authorities=found)
+    if complete:          # an authority that did not answer is asked again next time, not forgotten for 30 seconds
+        _discovery.update(at=time.time(), authorities=found)
     return found
 
 

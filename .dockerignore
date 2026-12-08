@@ -1,0 +1,5 @@
+var/
+**/__pycache__
+.git
+tests/
+xroad/

@@ -16,14 +16,15 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-B = "http://127.0.0.1:8000/api/v1"
+PORT = os.environ.get("ABX_TEST_PORT", "8010")   # 8000 is often taken by the X-Road compose stack
+B = f"http://127.0.0.1:{PORT}/api/v1"
 TODAY = "2026-12-08"
 
 
 @pytest.fixture(scope="module")
 def env():
     data = tempfile.mkdtemp(prefix="abx-test-")
-    e = {"ABX_DATA": data, "ABX_TODAY": TODAY}
+    e = {"ABX_DATA": data, "ABX_TODAY": TODAY, "ABX_PORT": PORT}
     subprocess.run([sys.executable, "-m", "abx.seed"], cwd=ROOT, env={**os.environ, **e}, check=True, capture_output=True)
     from abx import run
     old = dict(os.environ)

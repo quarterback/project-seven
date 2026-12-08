@@ -1,0 +1,148 @@
+# Absaroka Business Exchange on X-Road 7.
+#
+# The X-Road part (cs, ca and two Security Servers) is adapted from the NIIS X-Road 7
+# workshop environment (MIT, see LICENSE-x-road-7-workshop). Changes: the instance is
+# Absaroka's, the two Security Servers are named for who they serve, the example
+# information system is replaced by the Absaroka services, and copy-config.sh falls back
+# to IPv4 listeners on hosts without IPv6. X-Road images are used unmodified.
+#
+#   docker compose up -d                 # start
+#   python3 setup.py                     # configure the instance through the X-Road APIs
+#   open http://localhost:8000
+#
+# The test CA and Central Server images are for testing only.
+
+x-xroad-ss: &ss
+  image: niis/xroad-security-server-sidecar:7.8.3
+  entrypoint: ["/bin/bash", "/workshop/copy-config.sh"]
+  command: ["/root/entrypoint.sh"]
+  networks: [absaroka]
+  depends_on: [cs, ca]
+
+x-abx: &abx
+  build:
+    context: ..
+  pull_policy: never
+  image: absaroka-business-exchange
+  networks: [absaroka]
+  volumes: [abx-data:/var/abx]
+  environment: &abx-env
+    ABX_INSTANCE: AB
+    ABX_TODAY: "2026-12-08"
+    ABX_MODE: x-road
+
+services:
+  cs:
+    image: niis/xroad-central-server:noble-7.8.3
+    container_name: cs
+    entrypoint: ["/bin/bash", "/workshop/copy-config.sh"]
+    command: ["/root/entrypoint.sh"]
+    environment: {XROAD_TOKEN_PIN: "123456xrd!"}
+    ports: ["4000:4000"]
+    volumes:
+      - cs-db:/var/lib/postgresql/16/main
+      - cs-conf:/etc/xroad
+      - ./config/copy-config.sh:/workshop/copy-config.sh:ro
+      - ./config/cs:/workshop/config:ro
+    networks: [absaroka]
+
+  ca:
+    image: ghcr.io/nordic-institute/xrddev-testca:latest
+    container_name: ca
+    entrypoint: ["/bin/bash", "/workshop/copy-config.sh"]
+    command: ["/root/entrypoint.sh"]
+    ports: ["8888:8888"]
+    volumes:
+      - ca-data:/home/ca
+      - ./config/copy-config.sh:/workshop/copy-config.sh:ro
+    networks: [absaroka]
+
+  # State agencies: Secretary of State (owner) and Department of Revenue.
+  ss-state:
+    <<: *ss
+    container_name: ss-state
+    ports: ["1000:4000", "1080:8080"]
+    environment: {XROAD_TOKEN_PIN: "123456xrd!", XROAD_ADMIN_USER: xrd, XROAD_ADMIN_PASSWORD: secret, XROAD_LOG_LEVEL: INFO}
+    volumes:
+      - ss-state-db:/var/lib/postgresql/16/main
+      - ss-state-conf:/etc/xroad
+      - ss-state-archive:/var/lib/xroad
+      - ./config/copy-config.sh:/workshop/copy-config.sh:ro
+      - ./config/ss-state:/workshop/config:ro
+
+  # Local governments: City of Kettle Butte (owner) and Kettle Butte County.
+  ss-local:
+    <<: *ss
+    container_name: ss-local
+    ports: ["2000:4000", "2080:8080"]
+    environment: {XROAD_TOKEN_PIN: "123456xrd!", XROAD_ADMIN_USER: xrd, XROAD_ADMIN_PASSWORD: secret, XROAD_LOG_LEVEL: INFO}
+    volumes:
+      - ss-local-db:/var/lib/postgresql/16/main
+      - ss-local-conf:/etc/xroad
+      - ss-local-archive:/var/lib/xroad
+      - ./config/copy-config.sh:/workshop/copy-config.sh:ro
+      - ./config/ss-local:/workshop/config:ro
+
+  seed:
+    <<: *abx
+    command: ["sh", "-c", "test -f /var/abx/seed.json || python -m abx.seed"]
+
+  sos:
+    <<: *abx
+    command: ["python", "-m", "uvicorn", "abx.services.sos:app", "--host", "0.0.0.0", "--port", "8101"]
+    environment: {<<: *abx-env, ABX_EXCHANGE: "http://ss-state:8080"}
+    depends_on: {seed: {condition: service_completed_successfully}}
+
+  authority:
+    <<: *abx
+    command: ["python", "-m", "uvicorn", "abx.services.authority:app", "--host", "0.0.0.0", "--port", "8105"]
+    environment: {<<: *abx-env, ABX_EXCHANGE: "http://ss-state:8080"}
+    depends_on: {seed: {condition: service_completed_successfully}}
+
+  dor:
+    <<: *abx
+    command: ["python", "-m", "uvicorn", "abx.services.dor:app", "--host", "0.0.0.0", "--port", "8102"]
+    environment: {<<: *abx-env, ABX_EXCHANGE: "http://ss-state:8080"}
+    depends_on: {seed: {condition: service_completed_successfully}}
+
+  city:
+    <<: *abx
+    command: ["python", "-m", "uvicorn", "abx.services.city:app", "--host", "0.0.0.0", "--port", "8103"]
+    environment: {<<: *abx-env, ABX_EXCHANGE: "http://ss-local:8080"}
+    depends_on: {seed: {condition: service_completed_successfully}}
+
+  county:
+    <<: *abx
+    command: ["python", "-m", "uvicorn", "abx.services.county:app", "--host", "0.0.0.0", "--port", "8104"]
+    environment: {<<: *abx-env, ABX_EXCHANGE: "http://ss-local:8080"}
+    depends_on: {seed: {condition: service_completed_successfully}}
+
+  gateway:
+    <<: *abx
+    command: ["python", "-m", "uvicorn", "abx.gateway:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    environment:
+      <<: *abx-env
+      ABX_EXCHANGE: "http://ss-state:8080"
+      ABX_ADMIN_SOS: "http://sos:8101"
+      ABX_ADMIN_AUTHORITY: "http://authority:8105"
+      ABX_ADMIN_DOR: "http://dor:8102"
+      ABX_ADMIN_CITY: "http://city:8103"
+      ABX_ADMIN_COUNTY: "http://county:8104"
+    depends_on: {seed: {condition: service_completed_successfully}}
+
+volumes:
+  cs-db: {}
+  cs-conf: {}
+  ca-data: {}
+  ss-state-db: {}
+  ss-state-conf: {}
+  ss-state-archive: {}
+  ss-local-db: {}
+  ss-local-conf: {}
+  ss-local-archive: {}
+  abx-data: {}
+
+networks:
+  absaroka:
+    name: absaroka-exchange

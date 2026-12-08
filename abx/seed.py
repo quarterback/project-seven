@@ -17,7 +17,12 @@ import random
 import shutil
 from datetime import date, timedelta
 
+from pathlib import Path
+
 from .common import ABSAROKA, DATA, PLACES, abi_check_digit, today
+
+TYPE_LABELS = {k: v["label"].lower() for k, v in json.loads(
+    (Path(__file__).parent / "rules" / "sos.json").read_text())["entity_types"].items()}
 
 SEED = "absaroka-business-exchange-0.1"
 ENTITY_COUNT = 6000
@@ -193,7 +198,7 @@ class Seeder:
                 if due < self.on or r.random() < 0.3:     # a few file early inside the window
                     self.reports.append((abi, y, (due - timedelta(days=r.randrange(0, 60))).isoformat()))
         self.filings.append((f"sos-seed-{len(self.filings)}", abi, "formation", formed.isoformat(), 0,
-                             f"Formed as a {etype.replace('_', ' ')}", None, None, None, None))
+                             f"Formed as a {TYPE_LABELS[etype]}", None, None, None, None))
         # Tax accounts.
         sells = sells if sells is not None else (r.random() < SELLS.get(activity, .2) and etype != "nonprofit")
         employees = employees if employees is not None else (r.choice([0, 0, 0, 1, 2, 3, 4, 6, 9, 14, 25, 60]) if etype != "trade_name" else r.choice([0, 0, 1]))
@@ -362,9 +367,9 @@ class Seeder:
 
     # write -----------------------------------------------------------------------------
     def write(self):
-        if DATA.exists():
-            shutil.rmtree(DATA)
-        DATA.mkdir(parents=True)
+        DATA.mkdir(parents=True, exist_ok=True)
+        for p in DATA.iterdir():          # DATA may be a mount point, so empty it rather than remove it
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
         from .services import sos, dor, city, authority, county_legacy
         for st in (sos.store, dor.store, city.store, authority.store, county_legacy.db):
             with st.connect() as db:

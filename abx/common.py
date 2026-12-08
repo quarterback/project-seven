@@ -209,6 +209,8 @@ class Exchange:
             "ms": round((time.time() - started) * 1000), "xroad_id": r.headers.get("X-Road-Id"),
             "request_hash": hashlib.sha256(content or b"").hexdigest()[:16],
             "action": action or (ctx.action if ctx else None), "request": body, "response": data,
+            "principal": ctx.principal if ctx else None, "actor": ctx.actor if ctx else None,
+            "grant": (ctx.grant or None) if ctx else None,
         })
         if r.status_code >= 400:
             raise ExchangeError(r.status_code, data)
