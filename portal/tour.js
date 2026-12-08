@@ -64,8 +64,7 @@ const TOUR = [
     body: () => h`<p>Absaroka is a made-up US state. This site is a working model of a portal where a business owner deals
       with the state, the tax department and local government in one place.</p>
       <p>Each of those agencies keeps its own computer system and its own records. The portal keeps none of them. It
-      sends requests over a shared data exchange modeled on X-Road, the open source system Estonia and Finland use to
-      connect their government agencies.</p>
+      sends requests to each agency over a shared data exchange that connects their systems.</p>
       <p>The tour takes about five minutes. It signs in, fills in forms and presses some buttons for you. You can click
       around at any point and come back with <strong>Resume</strong>.</p>`,
   },
