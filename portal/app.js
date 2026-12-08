@@ -140,23 +140,25 @@ async function home() {
     <h1>Form a business once.</h1>
     <p class="lead">Register with the Secretary of State, open tax accounts with the Department of Revenue and get
       your local license in one application. Renew, reinstate and check status for all of them in one place.</p>
+    <p><a class="button" href="#/tour">Take the guided tour</a> <span class="small muted">About five minutes. It shows
+      what each agency sees and what goes over the exchange.</span></p>
     <form class="search-big" id="s" role="search">
       <input name="q" aria-label="Business name or ABI" placeholder="Business name or Absaroka Business Identifier">
       <button>Search</button>
     </form>
     <div class="grid three" style="margin-top:1.5rem">
-      <div class="card"><h3>Start a business</h3><p>Find out what your business needs where it will operate, then apply
-        to every authority at once.</p><a href="#/start">Start an application</a></div>
-      <div class="card"><h3>Renew or reinstate</h3><p>See every overdue report, return and license for your business,
-        and clear them in one filing.</p><a href="#/mine">My businesses</a></div>
-      <div class="card"><h3>Use a bookkeeper or software</h3><p>Authorize a service to file for your business. You choose
-        what it can do and can revoke it at any time.</p><a href="#/mine">Manage access</a></div>
+      <div class="card"><h3>Start a business</h3><p>Find out what your business needs where it will operate. Then apply to
+        every agency with one form.</p><a href="#/start">Start an application</a></div>
+      <div class="card"><h3>Renew or reinstate</h3><p>See every report, tax return and license your business owes, and file
+        them all at once.</p><a href="#/mine">My businesses</a></div>
+      <div class="card"><h3>Use a bookkeeper or software</h3><p>Let a bookkeeper or filing service file for your business. You choose
+        what it can file, and you can take that permission back at any time.</p><a href="#/mine">Manage access</a></div>
     </div>
     <h2>How it works</h2>
-    <p>Each authority keeps its own records and applies its own rules. The portal sends each one its part of your
-      application over the state's data exchange and shows you one status. Local governments join the exchange one at a
-      time: today the City of Kettle Butte and Kettle Butte County are connected.
-      <a href="#/exchange">See the messages behind a transaction.</a></p>`;
+    <p>Each agency keeps its own records and follows its own rules. The portal sends each agency its part of your
+      application over the state's data exchange, then shows you where each part stands. Cities and counties join the
+      exchange one at a time. So far the City of Kettle Butte and Kettle Butte County have joined.
+      <a href="#/exchange">See the messages one application sends.</a></p>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
 }
 
@@ -165,7 +167,7 @@ async function signInPage(params) {
   const d = await api("/demo/personas");
   app.innerHTML = h`
     <h1>Sign in</h1>
-    <p class="muted">Identity verification is outside this proof of concept. Choose a person to act as.</p>
+    <p class="muted">This demo doesn't check who you are. Choose a person to sign in as.</p>
     <div class="grid two">${d.personas.map(p => h`
       <div class="card persona">
         <h3>${p.name}</h3>
@@ -173,9 +175,10 @@ async function signInPage(params) {
         <div><button data-p="${p.person_id}">Sign in as ${p.name.split(" ")[0]}</button></div>
       </div>`)}</div>
     <h2>Software</h2>
-    <p>Bookkeepers and filing software sign in to the API with client credentials and act under grants from owners.
-      See <code>clients/mercer_bookkeeping.py</code> and the <a href="/docs">API reference</a>. AI agents come in the
-      same way, through the MCP server in <code>agents/absaroka_mcp.py</code>, under the same grants.</p>
+    <p>Bookkeepers and filing software sign in to the filing API with their own ID and secret. They can file only
+      what a business owner has allowed. AI agents sign in the same way, through the MCP server in
+      <code>agents/absaroka_mcp.py</code>, and follow the same permissions. See <code>clients/mercer_bookkeeping.py</code>
+      and the <a href="/docs">API reference</a>.</p>
     <table><tr><th>Client</th><th>client_id</th><th>Demo secret</th></tr>
       ${d.clients.map(c => h`<tr><td>${c.name}${c.kind === "agent" ? " (AI agent)" : ""}<div class="small muted">${c.description}</div></td><td><code>${c.client_id}</code></td><td><code>${c.client_secret}</code></td></tr>`)}
     </table>`;
@@ -190,12 +193,12 @@ async function searchPage(params) {
   app.innerHTML = h`
     <h1>Find a business</h1>
     <form id="s" class="row">
-      <input name="q" value="${q}" placeholder="Name or ABI" style="max-width:22rem">
-      <select name="status" style="max-width:15rem">
+      <input name="q" value="${q}" aria-label="Business name or ABI" placeholder="Name or ABI" style="max-width:22rem">
+      <select name="status" aria-label="State status" style="max-width:15rem">
         <option value="">Any status</option>
         ${["active", "delinquent", "administratively_dissolved"].map(s => raw(`<option value="${s}" ${s === status ? "selected" : ""}>${esc(LABELS[s])}</option>`))}
       </select>
-      <input name="place" value="${place}" placeholder="City or place id" style="max-width:14rem">
+      <input name="place" value="${place}" aria-label="City or place" placeholder="City or place" style="max-width:14rem">
       <button>Search</button>
     </form>
     <div id="results"><p class="loading">Searching…</p></div>`;
@@ -278,7 +281,7 @@ async function businessPage(params, abi) {
 function sourcesBox(sources, correlation) {
   return h`<details class="card small"><summary>Where this came from</summary>
     <table>${sources.map(s => h`<tr><td>${s.authority || ""}</td><td class="mono">${s.service}</td><td>${s.ok ? badge("approved") : badge("failed")}</td></tr>`)}</table>
-    ${correlation ? raw(h`<p>Correlation id <a class="mono" href="#/exchange?txn=${correlation}">${correlation}</a></p>`) : ""}
+    ${correlation ? raw(h`<p>Tracking number <a class="mono" href="#/exchange?txn=${correlation}">${correlation}</a></p>`) : ""}
   </details>`;
 }
 
@@ -383,7 +386,7 @@ function startNeeds(head) {
     ${r.local_not_on_exchange ? raw(h`<li><div class="spread"><strong>${r.local_not_on_exchange.authority}</strong>${badge("not_available")}</div>
       <div class="small">${r.local_not_on_exchange.message}</div></li>`) : ""}
     </ul>
-    <p class="small muted">Fees are shown for information. No payment is collected.</p>
+    <p class="small muted">This demo shows fees but doesn't collect payment.</p>
     <p><button class="secondary" id="back">Back</button> <button id="next">Continue</button></p>`;
   document.getElementById("back").onclick = () => { d.step = 1; saveDraft(); startPage(); };
   document.getElementById("next").onclick = () => { d.step = 3; saveDraft(); startPage(); };
@@ -430,13 +433,13 @@ function startDetails(head) {
         <h2>People</h2>
         <label for="gov">${d.entity_type === "corporation" ? "Director" : "Member or manager"}</label>
         <input id="gov" name="governor" required value="${b.governors[0].name}">
-        <p class="small muted">Signed-in founders are recorded as governors, which lets them file for the business later.</p>
+        <p class="small muted">The state records the people you name here as the business's owners or managers. That lets them file for it later.</p>
         <label for="ra">Registered agent</label><input id="ra" name="agent" required value="${b.registered_agent.name}">
         <label class="inline"><input type="checkbox" name="agent_same" ${!b.registered_agent.line1 || b.registered_agent.line1 === b.principal_address.line1 ? "checked" : ""}> The agent's address is the business address</label>
       </div>
       <div class="card">
         <h2>Taxes</h2>
-        <p class="small muted">The Department of Revenue opens the accounts these answers call for.</p>
+        <p class="small muted">The Department of Revenue uses your answers to decide which tax accounts to open.</p>
         <fieldset><legend>Will the business sell goods or services subject to sales tax?</legend>
           <label class="inline"><input type="radio" name="sells_taxable" value="true" ${b.sells_taxable ? "checked" : ""}> Yes</label>
           <label class="inline"><input type="radio" name="sells_taxable" value="false" ${!b.sells_taxable ? "checked" : ""}> No</label></fieldset>
@@ -482,7 +485,7 @@ function startReview(head) {
         ${Object.entries(d.local_fields).map(([k, v]) => raw(h`<dt>${k.replace(/_/g, " ")}</dt><dd>${typeof v === "boolean" ? (v ? "Yes" : "No") : v}</dd>`))}
       </dl>
     </div>
-    <p>Sending this application will go to:</p>
+    <p>When you send this application, it goes to:</p>
     <ul>${r.authorities.map(a => h`<li>${a.authority}: ${a.what}</li>`)}</ul>
     <div id="out"></div>
     <p><button class="secondary" id="back">Back</button> <button id="send">Send application</button></p>`;
@@ -528,10 +531,10 @@ async function applicationPage(params, id) {
     <ul class="parts">${a.parts.map(receiptBlock)}</ul>
     <p>Fees: ${a.fees.total} <span class="small muted">(not collected)</span></p>
     ${fixable ? raw(h`<div class="card"><h2>Fix and send again</h2>
-      <p class="small muted">Parts already approved or pending are not sent twice.</p>
+      <p class="small muted">We won't send again any part that is already approved or waiting for a decision.</p>
       <form id="fix">${nameProblem ? raw(h`<label for="nn">Business name</label><input id="nn" name="legal_name" value="${a.business.legal_name}">`) : ""}
         <p><button>Send again</button></p></form><div id="out"></div></div>`) : ""}
-    <p class="small">Correlation id <a class="mono" href="#/exchange?txn=${a.correlation}">${a.correlation}</a>: every message this application caused.</p>`;
+    <p class="small">Tracking number <a class="mono" href="#/exchange?txn=${a.correlation}">${a.correlation}</a>. Follow it to see every message this application sent.</p>`;
   const fix = document.getElementById("fix");
   if (fix) fix.onsubmit = async e => {
     e.preventDefault();
@@ -583,21 +586,21 @@ async function duePage(params, abi) {
       <div class="card"><div class="small muted">Local license</div><div>${biz.local_registrations.length ? raw(biz.local_registrations.map(l => show(badge(l.status)) + ` <span class="small">${esc(l.authority)}</span>`).join("<br>")) : "—"}</div></div>
     </div>
     ${actionable.length ? raw(h`<form id="f">
-      ${reinstating ? raw(h`<div class="notice warn">The state dissolved this business. Reinstating it clears the dissolution; the other
-        authorities' items below are filed in the same submission.</div>`) : ""}
+      ${reinstating ? raw(h`<div class="notice warn">The state dissolved this business. Reinstating it brings the business back. We file the
+        other items below at the same time.</div>`) : ""}
       ${actionable.map(i => raw(dueItem(i)))}
       <div class="card">
         <h2>Business information</h2>
-        <p class="small muted">Reviewed once and sent to every authority in this filing that keeps it.</p>
+        <p class="small muted">Check this once. We send it to each agency in this filing that keeps a copy.</p>
         <dl class="facts"><dt>Principal office</dt><dd>${addr(biz.entity.principal_address)}</dd>
           <dt>Registered agent</dt><dd>${biz.entity.registered_agent.name}, ${addr(biz.entity.registered_agent)}</dd></dl>
         <label class="inline"><input type="checkbox" name="agent_ok" checked> The registered agent is still correct</label>
-        <label for="ce">Contact email (optional change)</label><input id="ce" name="email" type="email">
+        <label for="ce">New contact email (optional)</label><input id="ce" name="email" type="email">
       </div>
       <p>Total fees: <strong id="total">${d.total_fees}</strong> <span class="small muted">(not collected)</span></p>
-      <p><button>File everything selected</button></p>
+      <p><button>File selected items</button></p>
       <div id="out"></div>
-    </form>`) : raw(`<div class="notice ok">Nothing is due. Every authority on the exchange reports this business as current.</div>`)}
+    </form>`) : raw(`<div class="notice ok">Nothing is due. Every agency on the exchange says this business is up to date.</div>`)}
     ${items.filter(i => !i.action).map(i => raw(h`<div class="notice small"><strong>${i.authority}:</strong> ${i.title}. ${i.detail || ""}</div>`))}
     ${sourcesBox(d.sources, d.correlation)}`;
   const f = document.getElementById("f");
@@ -622,7 +625,7 @@ async function duePage(params, abi) {
       location.hash = `#/application/${r.application_id}`;
     } catch (err) {
       document.getElementById("out").innerHTML = errorBox(err);
-      btn.disabled = false; btn.textContent = "File everything selected";
+      btn.disabled = false; btn.textContent = "File selected items";
     }
   };
 }
@@ -654,8 +657,9 @@ async function accessPage(params, abi) {
   app.innerHTML = h`
     <p class="small"><a href="#/business/${abi}">${biz.entity.name}</a></p>
     <h1>Who can file for ${biz.entity.name}</h1>
-    <p class="lead">Governors on the Secretary of State's record can always file. Software and bookkeepers can file only
-      what you grant them, until the grant expires or you revoke it. Every agency checks the grant itself.</p>
+    <p class="lead">Owners and managers on the Secretary of State's record can always file. Bookkeepers and software can
+      file only what you allow, until the permission ends or you take it back. Each agency checks the permission
+      itself before it accepts a filing.</p>
     <div class="card" style="padding:0"><table>
       <tr><th>Who</th><th>May</th><th>Until</th><th></th></tr>
       ${g.grants.length ? g.grants.map(x => h`<tr>
@@ -699,8 +703,8 @@ async function exchangePage(params) {
   app.innerHTML = h`
     <h1>Under the hood</h1>
     <p class="lead">The portal is one participant on the exchange (<span class="mono">${x.instance}/GOV/SOS/PORTAL</span>).
-      It holds no agency's records. It asks each authority over the exchange, and every authority checks who is acting
-      before it answers.</p>
+      It holds no agency's records. It asks each agency over the exchange, and each agency checks who is acting and
+      what they're allowed to do before it answers.</p>
     <p>Exchange: <strong>${x.mode === "x-road" ? "X-Road Security Servers" : "reference router"}</strong> at <span class="mono">${x.exchange_url}</span></p>
     <form id="t" class="card row">
       <label for="txn" style="margin:0">Trace a transaction</label>
@@ -715,7 +719,7 @@ async function exchangePage(params) {
       </div>
       <div class="card"><h2>Who may call whom</h2>
         <table>${x.access_rights.map(r => h`<tr><td class="mono small">${r.client}</td><td>→</td><td class="mono small">${r.service}</td></tr>`)}</table>
-        <h3>Local authorities found</h3>
+        <h3>Cities and counties on the exchange</h3>
         <ul class="small">${x.local_authorities.map(a => h`<li>${a.name}: ${(a.jurisdiction.place_ids || []).join(", ")}</li>`)}</ul>
       </div>
     </div>`;
@@ -732,13 +736,15 @@ async function showTrace(txn) {
   el.innerHTML = t.events.length ? h`
     <div class="card">
       <h2>${sent.length} exchange call${sent.length === 1 ? "" : "s"} for <span class="mono">${txn}</span></h2>
-      <p class="small muted">${checks.length} authority check${checks.length === 1 ? "" : "s"}. Each call carries the correlation id, the principal, the actor and, when one is used, the grant.</p>
+      <p class="small muted">${checks.length} permission check${checks.length === 1 ? "" : "s"}. Each message carries the tracking number, the business or person it's about, who is acting and, when someone files for an owner, the permission they used.</p>
       <table class="trace"><tr><th>From</th><th>To</th><th>Request</th><th>Acting</th><th>Result</th></tr>
       ${sent.map(e => h`<tr>
         <td class="mono">${e.client}</td><td class="mono">${e.service}</td>
         <td class="mono">${e.method} ${e.path}<div class="muted">${e.action || ""}${e.xroad_id ? ` · X-Road-Id ${e.xroad_id.slice(0, 8)}` : ""}</div></td>
         <td class="small">${e.actor || ""}${e.grant ? raw(h`<div class="muted mono">${e.grant}</div>`) : ""}</td>
-        <td>${e.status < 300 ? badge("approved") : raw(`<span class="badge bad">${e.status}</span>`)} <span class="muted">${e.ms} ms</span>
+        <td>${e.response && e.response.allowed === false
+          ? raw(h`<span class="badge bad">Refused</span><div class="small">${e.response.reason || ""}</div>`)
+          : e.status < 300 ? raw(`<span class="badge ok">Answered</span>`) : raw(`<span class="badge bad">Error ${esc(e.status)}</span>`)} <span class="muted">${e.ms} ms</span>
           ${e.response ? raw(h`<details><summary>response</summary><pre class="json">${JSON.stringify(e.response, null, 2)}</pre></details>`) : ""}</td></tr>`)}
       </table>
     </div>` : `<p class="empty">No messages recorded for that id.</p>`;
@@ -749,8 +755,8 @@ const AGENCIES = { sos: "Secretary of State", dor: "Department of Revenue", city
 async function agenciesPage(params) {
   const key = params.a || "city";
   app.innerHTML = h`<h1>Agency consoles</h1>
-    <p class="lead">Each authority's own view of its own database, reached on its internal network, not through the exchange.
-      Reviews decided here change what the portal shows.</p>
+    <p class="lead">Each agency's own screen for its own records. Staff reach these on the agency's network, outside the
+      exchange. Decisions made here show up in the portal.</p>
     <div class="row">${Object.entries(AGENCIES).map(([k, v]) => raw(`<a class="button ${k === key ? "" : "secondary"}" href="#/agencies?a=${k}">${esc(v)}</a>`))}</div>
     <div id="agency"><p class="loading">Loading…</p></div>`;
   const d = await api(`/demo/agencies/${key}`);
@@ -765,10 +771,10 @@ async function agenciesPage(params) {
         <td class="row"><button data-d="approve" data-r="${r.review_id}">Approve</button><button class="secondary" data-d="deny" data-r="${r.review_id}">Deny</button></td></tr>`)}</table>`)
         : raw(`<p class="empty">Nothing waiting.</p>`)}
     </div>
-    ${d.legacy_sample ? raw(h`<div class="card"><h2>Legacy records</h2><p class="small muted">The county's system, as it stores them. The adapter translates these for the exchange.</p>
+    ${d.legacy_sample ? raw(h`<div class="card"><h2>Legacy records</h2><p class="small muted">Records as the county's old system stores them. An adapter translates them for the exchange.</p>
       <div style="overflow:auto"><table class="small mono"><tr>${Object.keys(d.legacy_sample[0] || {}).map(k => h`<th>${k}</th>`)}</tr>
       ${d.legacy_sample.map(r => h`<tr>${Object.values(r).map(v => h`<td>${v}</td>`)}</tr>`)}</table></div></div>`) : ""}
-    ${d.recent_checks ? raw(h`<div class="card"><h2>Recent authority checks</h2><table class="small"><tr><th>Asked by</th><th>Actor</th><th>Action</th><th>Principal</th><th>Answer</th></tr>
+    ${d.recent_checks ? raw(h`<div class="card"><h2>Recent permission checks</h2><table class="small"><tr><th>Asked by</th><th>Actor</th><th>Action</th><th>Principal</th><th>Answer</th></tr>
       ${d.recent_checks.map(c => h`<tr><td class="mono">${c.asked_by || ""}</td><td>${c.actor}</td><td>${c.action}</td><td class="mono">${c.principal}</td><td>${c.allowed ? badge("approved") : badge("denied")} ${c.basis}</td></tr>`)}</table></div>`) : ""}`;
   app.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => {
     b.disabled = true;
@@ -783,7 +789,7 @@ const ROUTES = [
   [/^\/?$/, home], [/^\/sign-in$/, signInPage], [/^\/search$/, searchPage], [/^\/business\/([\w-]+)$/, businessPage],
   [/^\/start$/, startPage], [/^\/application\/([\w-]+)$/, applicationPage], [/^\/mine$/, minePage],
   [/^\/due\/([\w-]+)$/, duePage], [/^\/access\/([\w-]+)$/, accessPage], [/^\/exchange$/, exchangePage],
-  [/^\/agencies$/, agenciesPage],
+  [/^\/agencies$/, agenciesPage], [/^\/tour$/, () => tourStart()],
 ];
 
 async function route() {
@@ -797,7 +803,9 @@ async function route() {
         if (e.status === 401) { signOut(); return; }
         fail(e);
       }
-      app.focus();
+      app.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      if (typeof tourRendered === "function") tourRendered();
       return;
     }
   }
@@ -806,4 +814,4 @@ async function route() {
 
 window.addEventListener("hashchange", route);
 renderWho();
-route();
+document.addEventListener("DOMContentLoaded", route);   // after tour.js has loaded

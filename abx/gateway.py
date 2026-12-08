@@ -124,7 +124,8 @@ def authorize(who, principal, action, correlation=None):
     except ExchangeError as e:
         exchange_error(e)
     if not answer["allowed"]:
-        raise HTTPException(403, {"type": "NotAuthorized", "message": answer["reason"], "authority_check": answer})
+        raise HTTPException(403, {"type": "NotAuthorized", "message": answer["reason"], "authority_check": answer,
+                                  "correlation": ctx.correlation})
     if answer.get("grant"):
         ctx.grant = answer["grant"]["grant_id"]
     return ctx, answer
