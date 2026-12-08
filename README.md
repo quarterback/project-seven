@@ -38,6 +38,9 @@ that implements the same REST routing. On top of the exchange:
 - **Delegated filing.** An owner grants a bookkeeper or filing software specific actions for a period.
   The software uses the same API as the portal. Every agency checks the grant with the authority
   register before it acts. Each message carries the principal, the actor, the grant and a correlation id.
+- **An AI agent lane.** AI agents come in over MCP through `agents/absaroka_mcp.py`, which is one more
+  client of the filing API under owners' grants. It reads freely, prepares a filing without sending it,
+  and submits only what it prepared, once the owner says so.
 - **Under the hood.** Every exchange message behind a transaction, and each agency's own console with its
   review queue.
 
@@ -86,7 +89,8 @@ The tests start the reference-router stack on port 8010 with fresh data and walk
 The same scenarios run over real X-Road against a freshly seeded Docker stack:
 
 ```bash
-ABX_TEST_BASE=http://127.0.0.1:8000 ABX_TEST_EXCHANGE=http://127.0.0.1:1080 python3 -m pytest tests
+ABX_TEST_BASE=http://127.0.0.1:8000 ABX_TEST_EXCHANGE=http://127.0.0.1:1080 \
+  ABX_TEST_EXCHANGE_LOCAL=http://127.0.0.1:2080 python3 -m pytest tests
 ```
 
 ## The demonstration people
@@ -101,6 +105,7 @@ stories hold. `ABX_TODAY` changes it.
 | June Albrecht | High Plains Welding in Two Forks: administratively dissolved. Reinstatement, missing withholding returns and a lapsed county registration. |
 | Marcus Bell | Bell Prairie Seed in Halvorsen: Halvorsen is not on the exchange, so the portal says so instead of pretending |
 | Grace Lindqvist | Lindqvist Bookbinding: has authorized Mercer Bookkeeping to file for it |
+| Teresa Holm | Holm Prairie Books: has authorized Kestrel Assistant, an AI agent, for the annual report and city license, but not tax returns |
 
 Third-party software:
 
@@ -108,6 +113,18 @@ Third-party software:
 python3 clients/mercer_bookkeeping.py          # what Mercer would file for its clients
 python3 clients/mercer_bookkeeping.py --file   # file it
 ```
+
+An AI agent, through MCP. Add the server to any MCP host (Claude Code, Claude Desktop and others):
+
+```json
+{"mcpServers": {"absaroka": {"command": "python3", "args": ["agents/absaroka_mcp.py"],
+                             "env": {"ABX_API": "http://127.0.0.1:8000/api/v1"}}}}
+```
+
+It signs in as the demonstration agent Kestrel Assistant unless `ABX_CLIENT_ID` and `ABX_CLIENT_SECRET`
+say otherwise. Ask it what Holm Prairie Books owes. Tools: `whoami`, `find_businesses`,
+`get_business`, `resolve_address`, `list_requirements`, `prepare_filing`, `submit_filing`, `get_filing`
+and `trace`. Standard library only.
 
 ## Repository
 
@@ -121,6 +138,7 @@ python3 clients/mercer_bookkeeping.py --file   # file it
 | `abx/seed.py` | Deterministic synthetic records |
 | `portal/` | The portal: static HTML and JavaScript, no build step |
 | `clients/` | Example third-party client (standard library only) |
+| `agents/` | MCP server for AI agents (standard library only) |
 | `xroad/` | X-Road compose file, configuration and setup script |
 | `data/absaroka.json` | Pinned copy of the shared geography (`tools/absaroka_sync.py` updates it) |
 | `docs/` | Architecture, filing API, X-Road investigation, reference systems, and the original PRD |

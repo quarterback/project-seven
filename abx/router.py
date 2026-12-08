@@ -49,7 +49,8 @@ SUBSYSTEMS = {f"{m['class']}/{m['code']}/{s['code']}" for m in CATALOG["members"
 ALLOWED = {(a["client"], a["service"]) for a in CATALOG["access_rights"]}
 
 
-def fault(status, type_, message):
+def fault(type_, message, status=500):
+    """A fault as X-Road 7.8 returns it: HTTP 500 and a lowercase dotted type (checked against 7.8.3)."""
     detail = str(uuid.uuid4())
     return JSONResponse({"type": type_, "message": message, "detail": detail}, status_code=status,
                         headers={"X-Road-Id": detail})
@@ -75,9 +76,11 @@ async def route(request: Request, instance: str, mclass: str, member: str, subsy
     client = request.headers.get("X-Road-Client", "")
     subsystem_id = f"{mclass}/{member}/{subsystem}"
     if instance != INSTANCE:
-        return fault(404, "Server.ClientProxy.UnknownInstance", f"Unknown instance {instance}")
+        return fault("server.clientproxy.internal_error", f"Shared params for instance identifier {instance} not found")
+    if not client:
+        return fault("server.clientproxy.invalid_client_identifier", "The client identifier is missing")
     if not client.startswith(INSTANCE + "/") or client[len(INSTANCE) + 1:] not in SUBSYSTEMS:
-        return fault(400, "Client.InvalidClientIdentifier", f"Unknown or missing X-Road-Client {client!r}")
+        return fault("server.clientproxy.unknown_member", f"Client 'SUBSYSTEM:{client}' not found")
     caller = client[len(INSTANCE) + 1:]
 
     if service in ("listMethods", "allowedMethods"):
@@ -89,12 +92,11 @@ async def route(request: Request, instance: str, mclass: str, member: str, subsy
 
     service_id = f"{subsystem_id}/{service}"
     if service_id not in SERVICES:
-        return fault(404, "Server.ServerProxy.UnknownService", f"Unknown service {INSTANCE}/{service_id}")
+        return fault("server.serverproxy.unknown_service", f"Unknown service: SERVICE:{INSTANCE}/{service_id}")
     if (caller, service_id) not in ALLOWED:
         trace("exchange", {"kind": "denied", "correlation": request.headers.get("X-Absaroka-Correlation"),
                            "client": caller, "service": service_id, "method": request.method, "path": "/" + path})
-        return fault(403, "Server.ServerProxy.AccessDenied",
-                     f"Request is not allowed: {INSTANCE}/{caller} has no access right to {INSTANCE}/{service_id}")
+        return fault("server.serverproxy.access_denied", f"Request is not allowed: SERVICE:{INSTANCE}/{service_id}")
 
     message_id = str(uuid.uuid4())
     headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP_BY_HOP}
@@ -106,7 +108,7 @@ async def route(request: Request, instance: str, mclass: str, member: str, subsy
         upstream = await http.request(request.method, SERVICES[service_id] + ("/" + path if path else ""),
                                       params=request.query_params, content=body, headers=headers)
     except httpx.HTTPError as e:
-        return fault(502, "Server.ServerProxy.NetworkError", f"Service {service_id} is unreachable: {e}")
+        return fault("server.serverproxy.network_error", f"Service {service_id} is unreachable: {e}")
     trace("exchange", {"kind": "routed", "correlation": request.headers.get("X-Absaroka-Correlation"),
                        "client": caller, "service": service_id, "method": request.method, "path": "/" + path,
                        "status": upstream.status_code, "xroad_id": message_id,

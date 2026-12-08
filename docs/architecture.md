@@ -153,9 +153,36 @@ local policy choice, and the exchange does not override it.
 | An authority | Any implementation of its standard transactions and `capabilities`. The county shows a legacy system behind an adapter. |
 | The authority register | A national or vendor delegation service that answers `verify` the same way |
 
-## The next lane
+## The AI agent lane
 
-The same rails can carry AI agents acting for owners. An agent would come in through an MCP server
-that is one more client of the filing API, under a grant like any other software. It would gain no
-access that a bookkeeper's software lacks, and every agency would check it the same way. A general
-delegation register is the longer-term piece; see [the PRD](delegated-authority-exchange.md).
+AI agents use the same rails as everything else. An agent connects over MCP to
+`agents/absaroka_mcp.py`. That server is one more client of the filing API, with its own client
+credentials, and it acts only under grants owners have issued to it:
+
+```
+AI agent (MCP host) --stdio--> MCP server --> filing API (gateway) --> exchange --> SOS, DOR, city, county
+                                 actor: client:kestrel-assistant      every agency checks the grant
+```
+
+- **No new access.** The agent gets nothing a bookkeeper's software lacks. Its actor is
+  `client:<id>` like any client, and the authority register and each agency check it the same way. The
+  client directory marks it as an AI agent (`kind: agent`), so an owner sees what they are granting to.
+- **Principal and actor stay separate.** Receipts, the gateway's records and every exchange message
+  name the business as principal and the agent as actor, with the grant and a correlation id.
+- **Read freely, file in two steps.** The tools that look things up and read requirements change
+  nothing. `prepare_filing` stores a draft at the gateway but sends nothing to any agency, and returns
+  the plan: which authority gets what, the expected fees, and what was left out because the grant does
+  not cover it. `submit_filing` is the only tool that sends anything to an agency, and it accepts only a
+  filing prepared in the same session. The server tells the agent to submit only when the owner has
+  seen the plan and said to file it. Both tools are marked as not read-only, so an MCP host can ask the
+  owner before either runs.
+- **A refusal is an answer.** When an agency or the register says no, the agent receives the reason as a
+  tool result it can explain to the owner, not a protocol failure.
+
+The demonstration agent, Kestrel Assistant, holds a grant from Teresa Holm for her annual report and
+city license renewal. Her tax returns are not in the grant, so the agent prepares the other two and tells
+her the returns are hers to file.
+
+The MCP server is deliberately thin: a grant-scoped client, not a second front door. A general
+delegation register, agent identity beyond client credentials, and owner confirmation enforced outside
+the agent's host are the longer-term pieces; see [the PRD](delegated-authority-exchange.md).

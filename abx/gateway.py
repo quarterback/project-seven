@@ -411,6 +411,9 @@ def sign_in(body: SignInIn):
 def me(who: Caller = Depends(caller)):
     require(who)
     out = {"actor": who.sub, "name": who.name, "kind": who.kind}
+    if who.kind == "client":
+        c = next((c for c in clients() if f"client:{c['client_id']}" == who.sub), {})
+        out["software"] = c.get("kind", "software")
     try:
         if who.kind == "person":
             out["businesses"] = exchange.get(REGISTRY, f"/persons/{who.sub.removeprefix('person:')}/entities")["results"]
@@ -752,7 +755,8 @@ def my_activity(who: Caller = Depends(caller)):
 @app.get("/api/v1/clients", tags=["Authority"])
 def client_directory():
     """Third-party software registered to use this API."""
-    return {"clients": [{"client_id": c["client_id"], "name": c["name"], "description": c["description"]} for c in clients()]}
+    return {"clients": [{"client_id": c["client_id"], "name": c["name"], "kind": c.get("kind", "software"),
+                         "description": c["description"]} for c in clients()]}
 
 
 @app.get("/api/v1/actions", tags=["Authority"])
@@ -847,7 +851,8 @@ def agency_url(key):
 
 @app.get("/api/v1/demo/personas", tags=["Demo"])
 def demo_personas():
-    return {"personas": personas(), "clients": [{"client_id": c["client_id"], "name": c["name"], "client_secret": c["client_secret"],
+    return {"personas": personas(), "clients": [{"client_id": c["client_id"], "name": c["name"], "kind": c.get("kind", "software"),
+                                                 "client_secret": c["client_secret"],
                                                   "description": c["description"]} for c in clients()],
             "today": today().isoformat()}
 

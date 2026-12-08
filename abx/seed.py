@@ -83,6 +83,9 @@ CLIENTS = [
      "description": "Registered agent and business formation service."},
     {"client_id": "plainsware-payroll", "client_secret": "demo-plainsware-secret", "name": "Plainsware Payroll",
      "description": "Payroll software that files employer withholding returns."},
+    {"client_id": "kestrel-assistant", "client_secret": "demo-kestrel-secret", "name": "Kestrel Assistant", "kind": "agent",
+     "description": "An AI agent an owner connects to their assistant. It reaches the exchange through the Absaroka MCP server "
+                    "and files only what the owner's grant covers."},
 ]
 
 
@@ -314,6 +317,15 @@ class Seeder:
         self.featured.append({"person_id": "P-100005", "name": "Grace Lindqvist", "abi": abi,
                               "story": "Lindqvist Bookbinding in Kettle Butte has an annual report and a city license renewal coming due and one sales tax return overdue. Grace has authorized Mercer Bookkeeping to handle them."})
 
+        # 6. The same situation, handled by an AI agent whose grant leaves tax returns with the owner.
+        self.person("Teresa Holm", "P-100006")
+        abi, *_ = self.add("kettle-butte", activity="retail", etype="llc", name="Holm Prairie Books LLC",
+                           formed=date(ahead.year - 5, ahead.month, 20), filed=ahead.year - 1,
+                           owner=("P-100006", "Teresa Holm"), employees=1, sells=True, missing_returns=1)
+        self.special["holm"] = abi
+        self.featured.append({"person_id": "P-100006", "name": "Teresa Holm", "abi": abi,
+                              "story": "Holm Prairie Books in Kettle Butte has the same mix coming due. Teresa has authorized Kestrel Assistant, an AI agent, to file the annual report and renew the city license, but kept tax returns for herself."})
+
     def local_records(self):
         on, r = self.on, self.rng
         ent = {e[0]: e for e in self.entities}
@@ -352,6 +364,7 @@ class Seeder:
         self.city_license(s["ortega"], "Ortega Saddle and Tack LLC", ent[s["ortega"]][6], ent[s["ortega"]][7], "retail", 3, last_term)
         self.city_license(s["lindqvist"], "Lindqvist Bookbinding LLC", ent[s["lindqvist"]][6], ent[s["lindqvist"]][7],
                           "professional", 2, current_term)
+        self.city_license(s["holm"], "Holm Prairie Books LLC", ent[s["holm"]][6], ent[s["holm"]][7], "retail", 1, current_term)
         self.county_reg(s["albrecht"], "High Plains Welding Inc.", ent[s["albrecht"]][6], ent[s["albrecht"]][7], "manufacturing",
                         county_last, home=False, traffic=True)
         # A few applications already waiting for local review.
@@ -399,6 +412,11 @@ class Seeder:
                         "Mercer Bookkeeping", json.dumps(["requirements.read", "annual_report.file", "tax.returns.file", "license.renew"]),
                         "person:P-100005", (self.on - timedelta(days=200)).isoformat() + "T16:00:00+00:00",
                         (self.on + timedelta(days=165)).isoformat(), None, None, "Annual filings", None))
+            db.execute("INSERT INTO grants VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       ("grant-seed-holm", f"business:{self.special['holm']}", "client:kestrel-assistant",
+                        "Kestrel Assistant", json.dumps(["requirements.read", "annual_report.file", "license.renew"]),
+                        "person:P-100006", (self.on - timedelta(days=30)).isoformat() + "T18:00:00+00:00",
+                        (self.on + timedelta(days=335)).isoformat(), None, None, "State and city paperwork, not taxes", None))
         (DATA / "personas.json").write_text(json.dumps(self.featured, indent=2))
         (DATA / "clients.json").write_text(json.dumps(CLIENTS, indent=2))
         (DATA / "seed.json").write_text(json.dumps({"seed": SEED, "as_of": self.on.isoformat(), "entities": len(self.entities),

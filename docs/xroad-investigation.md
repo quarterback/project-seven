@@ -17,7 +17,7 @@ Verified in this environment, on X-Road 7.8.3:
   in one application), Luis's renewal across three authorities, and Mercer Bookkeeping filing under a
   grant. Calls cross both directions between `ss-state` and `ss-local`. A renewal is 22 exchange
   messages, each carrying an `X-Road-Id` and logged by the Security Servers at both ends.
-- The automated scenario suite (`tests/`, 13 scenarios including ZIP+4 routing to the county) passes
+- The automated scenario suite (`tests/`, 18 tests including ZIP+4 routing to the county and the AI agent lane over MCP) passes
   against the X-Road stack as well as the reference router; see the README for the command.
 - The `listClients` metaservice from a real Security Server has the shape the reference router
   imitates, so discovery of local authorities works unchanged.
@@ -109,7 +109,9 @@ Nothing in X-Road itself. These are the configuration-level changes:
 
 `abx/router.py` implements only the routing part of the protocol, so that tests and the demo
 run without Docker: `/r1/...` paths, the `X-Road-Client` header, access rights, `listClients`,
-`listMethods` and `allowedMethods`, `X-Road-Id`, and JSON faults. Real X-Road adds the parts
+`listMethods` and `allowedMethods`, `X-Road-Id`, and JSON faults. Its faults use the codes and types a
+7.8.3 Security Server returns (HTTP 500 with types such as `server.serverproxy.access_denied`), so code
+that handles an exchange fault behaves the same in both modes. Real X-Road adds the parts
 that make the exchange trustworthy between organisations:
 
 - Mutual TLS between Security Servers, using authentication certificates the Central Server

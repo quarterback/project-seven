@@ -151,9 +151,10 @@ async function signInPage(params) {
       </div>`)}</div>
     <h2>Software</h2>
     <p>Bookkeepers and filing software sign in to the API with client credentials and act under grants from owners.
-      See <code>clients/mercer_bookkeeping.py</code> and the <a href="/docs">API reference</a>.</p>
+      See <code>clients/mercer_bookkeeping.py</code> and the <a href="/docs">API reference</a>. AI agents come in the
+      same way, through the MCP server in <code>agents/absaroka_mcp.py</code>, under the same grants.</p>
     <table><tr><th>Client</th><th>client_id</th><th>Demo secret</th></tr>
-      ${d.clients.map(c => h`<tr><td>${c.name}<div class="small muted">${c.description}</div></td><td><code>${c.client_id}</code></td><td><code>${c.client_secret}</code></td></tr>`)}
+      ${d.clients.map(c => h`<tr><td>${c.name}${c.kind === "agent" ? " (AI agent)" : ""}<div class="small muted">${c.description}</div></td><td><code>${c.client_id}</code></td><td><code>${c.client_secret}</code></td></tr>`)}
     </table>`;
   app.querySelectorAll("button[data-p]").forEach(b => b.onclick = async () => {
     await signIn(b.dataset.p);
@@ -644,7 +645,7 @@ async function accessPage(params, abi) {
     <form id="f" class="card">
       <h2>Authorize software</h2>
       <label for="c">Service</label>
-      <select id="c" name="client_id">${clients.clients.map(c => raw(`<option value="${esc(c.client_id)}">${esc(c.name)}</option>`))}</select>
+      <select id="c" name="client_id">${clients.clients.map(c => raw(`<option value="${esc(c.client_id)}">${esc(c.name)}${c.kind === "agent" ? " (AI agent)" : ""}</option>`))}</select>
       <fieldset><legend>It may</legend>
         ${Object.entries(actions.actions).filter(([a]) => a !== "business.form").map(([a, label]) =>
           raw(h`<label class="inline" style="display:flex"><input type="checkbox" name="a" value="${a}" ${["requirements.read", "annual_report.file", "tax.returns.file", "license.renew"].includes(a) ? "checked" : ""}> ${label}</label>`))}

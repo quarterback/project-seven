@@ -218,3 +218,10 @@ every exchange message the transaction caused, including each authority's grant 
 demonstration instrumentation; in production, each organisation's X-Road message log is the record.
 
 See `clients/mercer_bookkeeping.py` for a complete client in about 100 lines of standard-library Python.
+
+## AI agents
+
+An AI agent uses this API through the MCP server in `agents/absaroka_mcp.py`, under its own client
+credentials and owners' grants, like any other client. `GET /clients` marks such clients with
+`"kind": "agent"`, and `GET /me` returns `"software": "agent"` for them. See
+[architecture.md](architecture.md#the-ai-agent-lane).
