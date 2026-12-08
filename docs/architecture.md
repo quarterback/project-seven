@@ -49,6 +49,13 @@ The common application is not one form that every authority must accept. It is:
    services with the exchange's `listClients` metaservice and reads their capabilities. A new county
    joins by registering a `LICENSING` subsystem and publishing capabilities, with no change to the
    portal. A place no authority covers is reported as **not on the exchange**, not hidden.
+
+   An address names its place. Absaroka has about 625 cities and many unincorporated places on far
+   fewer ZIP codes, so a five-digit ZIP is often shared. The shared geography (absaroka 0.3) gives each
+   place its own ZIP+4 add-on ranges within each ZIP it uses, so a ZIP+4 names exactly one place. The
+   gateway accepts a place id, a ZIP+4, or both (and checks that they agree). With only a shared
+   five-digit ZIP it asks which place, rather than guessing. The authority that covers the place gets
+   the application; the county's legacy file has no ZIP+4 field, so its adapter stores the five digits.
 4. **Local extensions.** Each local authority's extra questions are answered once in the application
    and sent only to that authority.
 5. **A common receipt.** Every authority answers with the same receipt structure:

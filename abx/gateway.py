@@ -21,8 +21,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .common import (ABSAROKA, COUNTIES, DATA, PLACES, ROOT, Context, Exchange, ExchangeError, Store, money, new_id,
-                     now_iso, read_trace, today, valid_abi)
+from .common import (ABSAROKA, COUNTIES, DATA, PLACES, ROOT, Context, Exchange, ExchangeError, Store, address_problem,
+                     money, new_id, now_iso, place_for_zip4, places_for_zip, read_trace, split_zip, today, valid_abi)
 
 ACTIVITIES = json.loads((Path(__file__).parent / "rules" / "activities.json").read_text())["activities"]
 CATALOG = json.loads((Path(__file__).parent / "catalog.json").read_text())
@@ -178,12 +178,43 @@ def local_gap(place_id):
             "message": f"{who} is not on the exchange yet. If it requires a local business license, apply with it directly."}
 
 
+def resolve_place(zip_value, place_id=None):
+    """The place for an address: the one its ZIP+4 names, checked against place_id if both are given."""
+    parts = split_zip(zip_value)
+    if not parts:
+        raise HTTPException(422, {"type": "Invalid", "message": f"{zip_value!r} is not a ZIP code (12345 or 12345-6789)"})
+    zip5, add_on = parts
+    named = place_for_zip4(zip5, add_on) if add_on else None
+    if not place_id:
+        if named:
+            return named
+        candidates = places_for_zip(zip5)
+        if len(candidates) == 1:
+            return candidates[0]
+        raise HTTPException(422, {"type": "AmbiguousAddress",
+                                  "message": f"ZIP code {zip5} serves {len(candidates)} places. Give the ZIP+4 or the place.",
+                                  "places": [{"place_id": c, "name": PLACES[c]["name"]} for c in candidates]})
+    problem = address_problem(zip_value, place_id)
+    if problem:
+        raise HTTPException(422, {"type": "Invalid", "message": problem})
+    return place_id
+
+
+def complete_address(a):
+    """Fill in place_id from the ZIP+4 when missing; refuse an address whose ZIP+4 and place disagree."""
+    a = dict(a)
+    a["place_id"] = resolve_place(a["zip"], a.get("place_id"))
+    return a
+
+
 # --- Request models -------------------------------------------------------------------
 
 class Address(BaseModel):
     line1: str = Field(..., examples=["215 Granary Street"])
-    place_id: str = Field(..., description="An Absaroka place id from GET /api/v1/places", examples=["kettle-butte"])
-    zip: str = Field(..., examples=["57801"])
+    place_id: Optional[str] = Field(None, description="An Absaroka place id from GET /api/v1/places. Optional when zip is a "
+                                    "full ZIP+4, which names its place.", examples=["kettle-butte"])
+    zip: str = Field(..., description="ZIP code or ZIP+4. Many places share a ZIP code; a ZIP+4 names one place.",
+                     examples=["57801-0215"])
 
 
 class Agent(Address):
@@ -261,19 +292,36 @@ class SignInIn(BaseModel):
 
 @app.get("/api/v1/places", tags=["Look up"])
 def places(q: str = "", county: str = "", limit: int = 20):
-    """Find a city or unincorporated place. Many places share a ZIP code, so an address needs its place."""
+    """Find a city or unincorporated place by name, ZIP code or ZIP+4. Many places share a ZIP code; a ZIP+4 names one."""
     ql = q.lower().strip()
-    out = [p for p in ABSAROKA["places"] if (not ql or p["name"].lower().startswith(ql) or ql in p["zips"])
-           and (not county or p["county"] == county)]
+    parts = split_zip(ql)
+    if parts and parts[1]:              # a ZIP+4 names one place
+        named = place_for_zip4(*parts)
+        out = [PLACES[named]] if named else []
+    else:
+        out = [p for p in ABSAROKA["places"] if (not ql or p["name"].lower().startswith(ql) or ql in p["zips"])
+               and (not county or p["county"] == county)]
     out.sort(key=lambda p: -p["population"])
     return {"results": [{"place_id": p["id"], "name": p["name"], "type": p["type"], "class": p.get("class"),
                          "county_id": p["county"], "county": COUNTIES[p["county"]]["name"], "zips": p["zips"],
-                         "population": p["population"]} for p in out[:max(1, min(limit, 100))]]}
+                         "zip4": p["zip4"], "population": p["population"]} for p in out[:max(1, min(limit, 100))]]}
 
 
 @app.get("/api/v1/activities", tags=["Look up"])
 def activities():
     return {"activities": ACTIVITIES}
+
+
+@app.get("/api/v1/addresses/resolve", tags=["Look up"])
+def resolve_address(zip: str, place_id: str = ""):
+    """Which place, county and local licensing authority an address answers to. A ZIP+4 is enough; a five-digit ZIP
+    shared by several places is ambiguous and the answer lists them."""
+    pid = resolve_place(zip, place_id or None)
+    p = PLACES[pid]
+    local = local_for(pid)
+    return {"zip": zip, "place": {"place_id": pid, "name": p["name"], "type": p["type"]},
+            "county": {"county_id": p["county"], "name": COUNTIES[p["county"]]["name"]},
+            "local_authority": {"name": local["name"], "service": local["service"], "on_exchange": True} if local else local_gap(pid)}
 
 
 @app.get("/api/v1/businesses", tags=["Look up"])
@@ -377,9 +425,11 @@ def me(who: Caller = Depends(caller)):
 # --- Register -------------------------------------------------------------------------
 
 @app.get("/api/v1/requirements/new", tags=["Register"])
-def new_requirements(place_id: str, entity_type: str = "llc", activity: str = "other"):
+def new_requirements(place_id: str = "", zip: str = "", entity_type: str = "llc", activity: str = "other"):
     """Before applying: which authorities a new business here deals with, what each needs and what each costs.
-    Local requirements come from the local authority's own published capabilities."""
+    Give the place, or a ZIP+4. Local requirements come from the local authority's own published capabilities."""
+    if zip:
+        place_id = resolve_place(zip, place_id or None)
     if place_id not in PLACES:
         raise HTTPException(404, {"type": "NotFound", "message": "Unknown place"})
     try:
@@ -513,8 +563,8 @@ def create_application(body: ApplicationIn, who: Caller = Depends(caller)):
     if not principal or not principal.startswith("person:"):
         raise HTTPException(422, {"type": "Invalid", "message": "An API client must name the founder in on_behalf_of (person:<id>)."})
     b = body.business
-    if b.principal_address.place_id not in PLACES:
-        raise HTTPException(422, {"type": "Invalid", "message": "Unknown principal_address.place_id"})
+    b.principal_address = Address(**complete_address(b.principal_address.model_dump()))
+    b.registered_agent = Agent(**complete_address(b.registered_agent.model_dump()))
     if b.activity.code not in ACTIVITIES:
         raise HTTPException(422, {"type": "Invalid", "message": "Unknown activity code"})
     ctx, answer = authorize(who, principal, "business.form")
@@ -626,7 +676,11 @@ def filing_parts(abi, items, body):
 
 def sos_updates(body):
     u = body.get("updates", {})
-    return {k: u[k] for k in ("principal_address", "registered_agent", "contact") if u.get(k)}
+    out = {k: u[k] for k in ("principal_address", "registered_agent", "contact") if u.get(k)}
+    for k in ("principal_address", "registered_agent"):
+        if k in out:
+            out[k] = complete_address(out[k])
+    return out
 
 
 def submit_filing(row):

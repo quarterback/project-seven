@@ -30,7 +30,8 @@ that implements the same REST routing. On top of the exchange:
 - **The common application.** One shared record, standard transactions (`business.form`,
   `tax.register`, `license.apply`) and the local authority's own extra questions. The portal finds the
   local authority from the business's place by asking the exchange who offers licensing and what each
-  covers; no county or city is configured in the portal. One status comes back, built from each
+  covers; no county or city is configured in the portal. An address can be given by its ZIP+4, which
+  names one place even where several places share a ZIP code. One status comes back, built from each
   authority's receipt.
 - **Renewal and reinstatement.** Everything due, from every authority, cleared in one filing. State
   standing, tax standing and local license status stay separate, because separate authorities decide them.
@@ -82,6 +83,11 @@ python3 -m pytest tests
 ```
 
 The tests start the reference-router stack on port 8010 with fresh data and walk through each scenario.
+The same scenarios run over real X-Road against a freshly seeded Docker stack:
+
+```bash
+ABX_TEST_BASE=http://127.0.0.1:8000 ABX_TEST_EXCHANGE=http://127.0.0.1:1080 python3 -m pytest tests
+```
 
 ## The demonstration people
 

@@ -165,9 +165,9 @@ def apply(request: Request, body: dict = Body(...)):
     reviews = reviews_for(activity, home, traffic)
     fee = fee_for(home)
     reg_no = legacy.next_reg_no()
-    # Translate the standard request into the old file's record.
+    # Translate the standard request into the old file's record. The old file has no ZIP+4 field, so the add-on is dropped.
     record = {"REG_NO": reg_no, "UBI_NO": abi, "BUS_NM": entity["name"].upper()[:30], "SITUS_LN": addr["line1"].upper()[:30],
-              "SITUS_CTY": PLACES[addr["place_id"]]["name"].upper(), "ZIP_CD": addr["zip"], "SIC_CD": legacy.SIC.get(activity, "ZZ"),
+              "SITUS_CTY": PLACES[addr["place_id"]]["name"].upper(), "ZIP_CD": addr["zip"][:5], "SIC_CD": legacy.SIC.get(activity, "ZZ"),
               "HOME_FL": "Y" if home else "N", "TRAF_FL": "Y" if traffic else "N", "APN": (fields.get("parcel_number") or None),
               "STAT_CD": "P" if reviews else "A", "ORIG_DT": None if reviews else legacy.ymd(today()),
               "EXP_DT": None if reviews else legacy.ymd(term_end(today())), "FEE_AMT": legacy.amt(fee)}

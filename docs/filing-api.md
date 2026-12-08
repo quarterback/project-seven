@@ -142,7 +142,35 @@ POST /applications
 
 Before applying, `GET /requirements/new?place_id=two-forks&entity_type=llc&activity=agriculture`
 lists the authorities involved, their fees and the local questions (`local_fields`). Places come from
-`GET /places?q=…`. Many places share a ZIP code, so an address names its place.
+`GET /places?q=…`.
+
+### Addresses: place id or ZIP+4
+
+Many places share a five-digit ZIP code (57805 serves four places, among them Two Forks and Haywell), so an address must
+say which place it is in. Send either:
+
+- `place_id`, with the ZIP the place uses, or
+- a ZIP+4 (`"zip": "57805-8850"`) and no `place_id`. Each place has its own add-on ranges in each ZIP,
+  so a ZIP+4 names one place. Add-ons 9000–9999 are reserved for post office boxes and firms and name
+  no place.
+
+If you send both, they must agree. Before applying, resolve an address to see where it goes:
+
+```http
+GET /addresses/resolve?zip=57805-8850
+```
+```json
+{"zip": "57805-8850",
+ "place": {"place_id": "two-forks", "name": "Two Forks", "type": "unincorporated"},
+ "county": {"county_id": "kettle-butte-county", "name": "Kettle Butte County"},
+ "local_authority": {"name": "Kettle Butte County", "service": "LOC/KETTLE-BUTTE-COUNTY/LICENSING/licensing",
+                     "on_exchange": true}}
+```
+
+A five-digit ZIP shared by several places returns 422 `AmbiguousAddress` with the candidate places
+(`{"place_id": "clearbutte", "name": "Clearbutte"}`, …).
+`GET /places?q=57805-8850` and `GET /requirements/new?zip=57805-8850&…` accept a ZIP+4 too, and
+`/places` results list each place's ranges under `zip4`.
 
 If the registry rejects the name, fix it and resubmit only what is unfinished:
 
@@ -180,7 +208,7 @@ register's answer:
 | 401 | `Unauthenticated` | Missing or bad token |
 | 403 | `NotAuthorized` | No grant, the grant does not list the action, or it is revoked or expired |
 | 404 | `NotFound` | No such business, application or grant |
-| 422 | `Invalid`, `NothingToFile` | The request is incomplete, or nothing due matches `items` |
+| 422 | `Invalid`, `NothingToFile`, `AmbiguousAddress` | The request is incomplete, nothing due matches `items`, or a shared ZIP needs a place id or ZIP+4 |
 | 502 | exchange fault | An authority or the exchange did not answer; the part is `failed` and can be sent again |
 
 ## Tracing

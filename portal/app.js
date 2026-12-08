@@ -289,8 +289,8 @@ async function startWhere(head) {
   const acts = (await api("/activities")).activities;
   app.innerHTML = h`${head}
     <form id="f" class="card">
-      <label for="place">Where will the business be located?<span class="hint">City or unincorporated place. Many places share a ZIP code, so choose the place.</span></label>
-      <input id="place" name="place_q" list="placelist" autocomplete="off" value="${d.place ? d.place.name : ""}" placeholder="Start typing a place name or ZIP">
+      <label for="place">Where will the business be located?<span class="hint">The city or unincorporated place, or the address's ZIP+4. Many places share a ZIP code; a ZIP+4 names one place.</span></label>
+      <input id="place" name="place_q" list="placelist" autocomplete="off" value="${d.place ? d.place.name : ""}" placeholder="Place name, ZIP or ZIP+4">
       <datalist id="placelist"></datalist>
       <p id="placeinfo" class="small muted">${d.place ? `${d.place.name}, ${d.place.county}` : ""}</p>
       <label for="et">Kind of business</label>
@@ -302,6 +302,13 @@ async function startWhere(head) {
   let found = [];
   const input = document.getElementById("place");
   input.oninput = async () => {
+    if (/^\d{5}-?\d{4}$/.test(input.value.trim())) {
+      try {
+        const a = await api("/addresses/resolve" + qs({ zip: input.value.trim() }));
+        document.getElementById("placeinfo").textContent = `ZIP+4 ${input.value.trim()} is in ${a.place.name}, ${a.county.name}. Local license: ${a.local_authority.name}${a.local_authority.on_exchange ? "" : " (not on the exchange)"}.`;
+      } catch (e) { document.getElementById("placeinfo").innerHTML = `<span class="error">${esc(e.message)}</span>`; }
+      return;
+    }
     const r = await api("/places" + qs({ q: input.value, limit: 12 }));
     found = r.results;
     document.getElementById("placelist").innerHTML = found.map(p => `<option value="${esc(p.name)}">${esc(p.county)} · ${esc(p.zips.join(", "))}</option>`).join("");
@@ -312,7 +319,8 @@ async function startWhere(head) {
   document.getElementById("f").onsubmit = async e => {
     e.preventDefault();
     const v = form(e.target);
-    let p = found.find(p => p.name.toLowerCase() === v.place_q.toLowerCase());
+    const zip4 = /^\d{5}-?\d{4}$/.test(v.place_q.trim()) ? v.place_q.trim().replace(/^(\d{5})-?(\d{4})$/, "$1-$2") : null;
+    let p = zip4 ? null : found.find(p => p.name.toLowerCase() === v.place_q.toLowerCase());
     if (!p && d.place && d.place.name === v.place_q) p = d.place;
     if (!p) {
       const r = await api("/places" + qs({ q: v.place_q, limit: 1 }));
@@ -323,7 +331,8 @@ async function startWhere(head) {
     d.business.entity_type = v.entity_type;
     d.business.activity = { code: v.activity, description: acts[v.activity] };
     d.business.principal_address.place_id = p.place_id;
-    d.business.principal_address.zip = d.business.principal_address.zip || p.zips[0];
+    if (zip4) d.business.principal_address.zip = zip4;
+    else if (!d.business.principal_address.zip || !p.zips.includes(d.business.principal_address.zip.slice(0, 5))) d.business.principal_address.zip = p.zips[0];
     d.requirements = await api("/requirements/new" + qs({ place_id: p.place_id, entity_type: v.entity_type, activity: v.activity }));
     saveDraft(); startPage();
   };
@@ -389,8 +398,8 @@ function startDetails(head) {
         <input id="ln" name="legal_name" required value="${b.legal_name}">
         <label for="l1">Street address in ${d.place.name}</label>
         <input id="l1" name="line1" required value="${b.principal_address.line1}">
-        <label for="zip">ZIP code</label>
-        <select id="zip" name="zip">${d.place.zips.map(z => raw(`<option ${z === b.principal_address.zip ? "selected" : ""}>${esc(z)}</option>`))}</select>
+        <label for="zip">ZIP+4<span class="hint">${d.place.name} uses ${Object.entries(d.place.zip4 || {}).map(([z, r]) => `${z}-${r[0]} to ${z}-${r[1]}`).join(", ")}. A five-digit ZIP also works.</span></label>
+        <input id="zip" name="zip" required pattern="\\d{5}(-\\d{4})?" value="${b.principal_address.zip}" style="max-width:10rem">
         <label for="em">Contact email</label><input id="em" name="email" type="email" value="${b.contact.email || ""}">
       </div>
       <div class="card">

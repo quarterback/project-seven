@@ -17,6 +17,8 @@ Verified in this environment, on X-Road 7.8.3:
   in one application), Luis's renewal across three authorities, and Mercer Bookkeeping filing under a
   grant. Calls cross both directions between `ss-state` and `ss-local`. A renewal is 22 exchange
   messages, each carrying an `X-Road-Id` and logged by the Security Servers at both ends.
+- The automated scenario suite (`tests/`, 13 scenarios including ZIP+4 routing to the county) passes
+  against the X-Road stack as well as the reference router; see the README for the command.
 - The `listClients` metaservice from a real Security Server has the shape the reference router
   imitates, so discovery of local authorities works unchanged.
 - No Absaroka service changed to move from the router to X-Road. Each message takes longer: about
@@ -136,4 +138,10 @@ Absaroka context headers (`X-Absaroka-Correlation`, `-Principal`, `-Actor`, `-Gr
 - Two Security Servers stand in for what would be one per organisation, or a hosted
   Security Server shared by small local governments. Sharing one is how this environment
   hosts the county.
+- After the Docker host restarts, the Security Servers can come up before they have fresh global
+  configuration. Their signers then skip the OCSP refresh and wait on a slower recovery schedule, and
+  calls fail with "Security server has no authentication certificate" until it runs. To recover at
+  once, restart the signer in each Security Server
+  (`docker exec ss-state supervisorctl restart xroad-signer`, and the same for `ss-local`), then run
+  `python3 setup.py` again; it only does what is missing.
 - Federation with another instance (interstate) is out of scope.

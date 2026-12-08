@@ -7,6 +7,8 @@ own rules; this module only gives them a common way to talk through the exchange
 import hashlib
 import json
 import os
+import random
+import re
 import sqlite3
 import threading
 import time
@@ -92,6 +94,55 @@ class Store:
 
 PLACES = {p["id"]: p for p in ABSAROKA["places"]}
 COUNTIES = {c["id"]: c for c in ABSAROKA["counties"]}
+
+
+# --- ZIP and ZIP+4 ---------------------------------------------------------------------
+# Many Absaroka places share a ZIP code, so a five-digit ZIP does not say which city (if any)
+# a business answers to. Each place has its own ZIP+4 add-on ranges (absaroka.json 0.3), so a
+# full ZIP+4 does.
+
+def split_zip(value):
+    """'57805-8812' or '578058812' -> ('57805', '8812'); '57805' -> ('57805', None); otherwise None."""
+    m = re.fullmatch(r"(\d{5})(?:-?(\d{4}))?", (value or "").strip())
+    return (m.group(1), m.group(2)) if m else None
+
+
+def place_for_zip4(zip5, add_on):
+    """The place a ZIP+4 names, or None (reserved for PO boxes and firms, or unused)."""
+    for p in ABSAROKA["places"]:
+        low, high = p.get("zip4", {}).get(zip5, (None, None))
+        if low and low <= add_on <= high:
+            return p["id"]
+    return None
+
+
+def places_for_zip(zip5):
+    return [p["id"] for p in ABSAROKA["places"] if zip5 in p["zips"]]
+
+
+def address_problem(zip_value, place_id):
+    """Why this ZIP (or ZIP+4) does not fit this place, or None."""
+    parts = split_zip(zip_value)
+    if not parts:
+        return f"{zip_value!r} is not a ZIP code (12345 or 12345-6789)"
+    zip5, add_on = parts
+    if place_id not in PLACES:
+        return f"unknown place {place_id}"
+    if zip5 not in PLACES[place_id]["zips"]:
+        return f"ZIP code {zip5} does not serve {PLACES[place_id]['name']}"
+    if add_on:
+        named = place_for_zip4(zip5, add_on)
+        if named and named != place_id:
+            return f"ZIP+4 {zip5}-{add_on} is in {PLACES[named]['name']}, not {PLACES[place_id]['name']}"
+        if not named and add_on < ABSAROKA["state"]["zip4"]["reserved"][0]:
+            return f"ZIP+4 {zip5}-{add_on} is not assigned"
+    return None
+
+
+def example_zip4(zip5, place_id, key):
+    """A plausible street ZIP+4 for an address in this place (stable for the same key)."""
+    low, high = PLACES[place_id]["zip4"][zip5]
+    return f"{zip5}-{random.Random(f'zip4-{key}').randint(int(low), int(high)):04d}"
 
 
 def place_label(place_id):

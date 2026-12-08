@@ -19,7 +19,7 @@ from datetime import date, timedelta
 
 from pathlib import Path
 
-from .common import ABSAROKA, DATA, PLACES, abi_check_digit, today
+from .common import ABSAROKA, DATA, PLACES, abi_check_digit, example_zip4, today
 
 TYPE_LABELS = {k: v["label"].lower() for k, v in json.loads(
     (Path(__file__).parent / "rules" / "sos.json").read_text())["entity_types"].items()}
@@ -178,11 +178,11 @@ class Seeder:
                                                               "High Plains Corporate Agents LLC"])
         agent_place = place_id if agent == govs[0][1] else "kettle-butte"
         line1 = self.street(place_id)
-        zip_code = r.choice(p["zips"])
+        zip_code = example_zip4(r.choice(p["zips"]), place_id, abi)
         email = govs[0][1].lower().replace(" ", ".") + "@example.com"
         self.entities.append((abi, name, etype, formed.isoformat(), place_id, p["county"], line1, zip_code, agent,
                               line1 if agent_place == place_id else f"{r.randrange(100, 999)} Capitol Avenue",
-                              agent_place, zip_code if agent_place == place_id else "57801", activity, KINDS[activity][0],
+                              agent_place, zip_code if agent_place == place_id else example_zip4("57801", "kettle-butte", "agent-" + abi), activity, KINDS[activity][0],
                               email, f"(238) {p['phone_exchange']}-{r.randrange(1000, 9999)}"))
         # Annual reports: every due year up to `filed` (inclusive) is on file.
         if filed is None:
@@ -241,7 +241,7 @@ class Seeder:
         no = f"KBC{self.county_no:06d}"
         fee = "0010.00" if home else "0025.00"
         orig = (expires - timedelta(days=365 * self.rng.randrange(1, 12))).strftime("%Y%m%d")
-        self.county.append((no, abi, name.upper()[:30], line1.upper()[:30], "TWO FORKS", zip_code, SIC.get(activity, "ZZ"),
+        self.county.append((no, abi, name.upper()[:30], line1.upper()[:30], "TWO FORKS", zip_code[:5], SIC.get(activity, "ZZ"),
                             "Y" if home else "N", "Y" if traffic else "N", None, status,
                             orig if status == "A" else None, expires.strftime("%Y%m%d") if status == "A" else None, fee))
         self.county_hist.append((no, orig, "NEW", fee, "CONVERTED FROM CARD FILE" if orig < "20000101" else ""))

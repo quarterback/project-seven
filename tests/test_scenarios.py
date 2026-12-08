@@ -4,6 +4,11 @@ Starts the exchange, the five services and the filing API in separate processes 
 a fresh synthetic seed in a temporary directory, then drives them over HTTP only.
 
     python3 -m pytest tests/ -q
+
+To run the same scenarios against a stack that is already running (for example the X-Road one),
+freshly seeded, set ABX_TEST_BASE:
+
+    ABX_TEST_BASE=http://127.0.0.1:8000 ABX_TEST_EXCHANGE=http://127.0.0.1:1080 python3 -m pytest tests/ -q
 """
 import os
 import subprocess
@@ -17,12 +22,23 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 PORT = os.environ.get("ABX_TEST_PORT", "8010")   # 8000 is often taken by the X-Road compose stack
-B = f"http://127.0.0.1:{PORT}/api/v1"
+EXISTING = os.environ.get("ABX_TEST_BASE")
+B = (EXISTING.rstrip("/") if EXISTING else f"http://127.0.0.1:{PORT}") + "/api/v1"
 TODAY = "2026-12-08"
+# Where the tests call a service directly, as an agency would: the router, or a Security Server.
+EXCHANGE = os.environ.get("ABX_TEST_EXCHANGE", "http://127.0.0.1:8100")
 
 
 @pytest.fixture(scope="module")
 def env():
+    if EXISTING:
+        yield httpx.Client(base_url=B, timeout=120)
+        return
+    try:
+        httpx.get(f"http://127.0.0.1:{PORT}/", timeout=1)
+        pytest.exit(f"Port {PORT} is already in use. Stop what is running there or set ABX_TEST_PORT.", returncode=2)
+    except httpx.TransportError:
+        pass
     data = tempfile.mkdtemp(prefix="abx-test-")
     e = {"ABX_DATA": data, "ABX_TODAY": TODAY, "ABX_PORT": PORT}
     subprocess.run([sys.executable, "-m", "abx.seed"], cwd=ROOT, env={**os.environ, **e}, check=True, capture_output=True)
@@ -132,6 +148,42 @@ def test_common_application_county_and_uncovered_place(env):
     assert "City of Haywell" in parts(a)["local"]["authority"]
 
 
+def test_zip4_routes_an_address_to_its_local_authority(env):
+    """57805 serves Two Forks (unincorporated, county license) and Haywell (a city not on the exchange).
+    The five-digit ZIP cannot say which; the ZIP+4 can."""
+    c = env
+    places = c.get("/places", params={"q": "57805", "limit": 50}).json()["results"]
+    by_id = {p["place_id"]: p for p in places}
+    assert {"two-forks", "haywell"} <= set(by_id)
+    tf_low = by_id["two-forks"]["zip4"]["57805"][0]
+    hw_low = by_id["haywell"]["zip4"]["57805"][0]
+    r = c.get("/addresses/resolve", params={"zip": f"57805-{tf_low}"}).json()
+    assert r["place"]["place_id"] == "two-forks" and r["local_authority"]["name"] == "Kettle Butte County"
+    r = c.get("/addresses/resolve", params={"zip": f"57805-{hw_low}"}).json()
+    assert r["place"]["place_id"] == "haywell" and r["local_authority"]["on_exchange"] is False
+    amb = c.get("/addresses/resolve", params={"zip": "57805"})
+    assert amb.status_code == 422 and amb.json()["detail"]["type"] == "AmbiguousAddress"
+    assert c.get("/places", params={"q": f"57805-{tf_low}"}).json()["results"][0]["place_id"] == "two-forks"
+
+    # An application with only a ZIP+4 goes to the county; no place id needed.
+    h = sign_in(c, "P-100001")
+    addr = {"line1": "3 Grain Elevator Road", "zip": f"57805-{tf_low}"}
+    biz = {"legal_name": "Elevator Road Welding LLC", "entity_type": "llc", "governors": [{"name": "Dana Whitaker"}],
+           "activity": {"code": "construction"}, "employees": 0, "sells_taxable": False,
+           "principal_address": addr, "registered_agent": {"name": "Dana Whitaker", **addr}}
+    a = c.post("/applications", headers=h, json={"business": biz,
+                                                 "local_fields": {"operated_from_residence": False, "daily_road_traffic": False}}).json()
+    assert parts(a)["local"]["authority"] == "Kettle Butte County", a
+    assert a["business"]["principal_address"]["place_id"] == "two-forks"
+    entity = c.get(f"/businesses/{a['abi']}").json()["entity"]
+    assert entity["zip"] == f"57805-{tf_low}" and entity["place_id"] == "two-forks"
+
+    # A ZIP+4 that belongs to another place is refused before anything is sent.
+    bad = dict(biz, legal_name="Mismatch LLC", principal_address={**addr, "place_id": "haywell"})
+    r = c.post("/applications", headers=h, json={"business": bad})
+    assert r.status_code == 422 and "Two Forks" in r.json()["detail"]["message"]
+
+
 def test_name_conflict_is_the_registry_decision(env):
     c = env
     h = sign_in(c, "P-100001")
@@ -226,7 +278,7 @@ def test_software_registers_a_business_for_a_founder(env):
     abi = app["abi"]
     # The grant did not list annual reports, so the authority register will not let the software file one.
     def verify(principal, action):
-        return httpx.get("http://127.0.0.1:8100/r1/AB/GOV/SOS/AUTHORITY/grants/verify", headers={"X-Road-Client": "AB/GOV/DOR/TAX"},
+        return httpx.get(f"{EXCHANGE}/r1/AB/GOV/SOS/AUTHORITY/grants/verify", headers={"X-Road-Client": "AB/GOV/DOR/TAX"},
                          params={"principal": principal, "actor": "client:prairie-filing", "action": action}).json()
     assert verify(f"business:{abi}", "tax.register")["basis"] == "formation_grant"
     assert verify(f"business:{abi}", "annual_report.file")["allowed"] is False

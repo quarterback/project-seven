@@ -16,7 +16,7 @@ from pathlib import Path
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from ..common import (COUNTIES, PLACES, Context, Exchange, ExchangeError, Store, make_abi, money, new_id, now_iso,
+from ..common import (address_problem, COUNTIES, PLACES, Context, Exchange, ExchangeError, Store, make_abi, money, new_id, now_iso,
                       receipt, receiving_middleware, today, valid_abi, verify_authority)
 
 RULES = json.loads((Path(__file__).resolve().parent.parent / "rules" / "sos.json").read_text())
@@ -223,8 +223,9 @@ def apply_updates(abi, updates):
 def validate_address(a, label):
     if not a or not a.get("line1") or a.get("place_id") not in PLACES or not a.get("zip"):
         return [f"{label}: street, place and ZIP code are required"]
-    if a["zip"] not in PLACES[a["place_id"]]["zips"]:
-        return [f"{label}: ZIP code {a['zip']} does not serve {PLACES[a['place_id']]['name']}"]
+    problem = address_problem(a["zip"], a["place_id"])
+    if problem:
+        return [f"{label}: {problem}"]
     return []
 
 
