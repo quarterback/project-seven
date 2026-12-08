@@ -62,7 +62,8 @@ businesses on first run; `--reseed` starts over. Set `ABX_PORT` to use another p
 ### Put it online
 
 The Docker image on its own runs everything above, with the reference router, as one web service
-on one port (`PORT`, else 8000). It needs about 300 MB of memory and starts in seconds, seeding
+on one port (`PORT`, else 8000). It runs every service in a single Python process
+(`python3 -m abx.run --one-process`), uses about 70 MB of memory and starts in seconds, seeding
 fresh data when its disk is empty.
 
 - **Render:** the repository has a blueprint, `render.yaml`. In Render choose **New → Blueprint**,
@@ -72,7 +73,7 @@ fresh data when its disk is empty.
   and run it with port 8000 published, for example `docker run -p 8000:8000 <image>`.
 
 Everyone who opens it sees the same data and can sign in as any demonstration person, so it suits
-showing the design to a few people. To start over with fresh data, start a new container (on Render,
+showing the design to a few people. Send people to `/#/tour` for the guided walkthrough. To start over with fresh data, start a new container (on Render,
 restart or redeploy the service).
 
 ### Real X-Road (Docker)

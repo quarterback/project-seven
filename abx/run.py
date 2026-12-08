@@ -3,6 +3,7 @@ the filing API with its portal, each in its own process.
 
     python3 -m abx.run              # seed if needed, then start everything
     python3 -m abx.run --reseed     # rebuild the synthetic records first
+    python3 -m abx.run --one-process  # every service in one Python process (hosted demos)
 
 To serve it publicly (a hosting service, or a server), set ABX_HOST=0.0.0.0. Only the
 portal and filing API listen there; the exchange and the agencies stay on 127.0.0.1.
@@ -56,6 +57,37 @@ def start(env=None, quiet=False):
     return procs
 
 
+def serve_one_process(env=None):
+    """Run every service in one Python process, each on its own port.
+
+    Seven separate interpreters use about 435 MB, which small hosting plans can't hold.
+    One interpreter serving all seven apps uses a fraction of that. The services still
+    talk to each other over HTTP through the exchange, exactly as they do in separate
+    processes, so behavior is the same.
+    """
+    import asyncio
+    import importlib
+    import anyio.to_thread
+    import uvicorn
+
+    env = {**os.environ, **(env or {})}
+    resolved = [(n, t, int(env.get("ABX_PORT") or env.get("PORT") or p) if n == "gateway" else p) for n, t, p in PROCESSES]
+
+    async def serve():
+        # Sync endpoints run in a thread pool, and one request can hop through several services.
+        anyio.to_thread.current_default_thread_limiter().total_tokens = 120
+        servers = []
+        for name, target, port in resolved:
+            module, attr = target.split(":")
+            app = getattr(importlib.import_module(module), attr)
+            host = env.get("ABX_HOST", "127.0.0.1") if name == "gateway" else "127.0.0.1"
+            config = uvicorn.Config(app, host=host, port=port, log_level="info" if name == "gateway" else "warning")
+            servers.append(uvicorn.Server(config))
+        await asyncio.gather(*(s.serve() for s in servers))
+
+    asyncio.run(serve())
+
+
 def stop(procs):
     for _, p in procs:
         p.send_signal(signal.SIGINT)
@@ -69,11 +101,18 @@ def stop(procs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reseed", action="store_true", help="rebuild the synthetic records")
+    parser.add_argument("--one-process", action="store_true",
+                        help="serve every service from one Python process (also ABX_ONE_PROCESS=1)")
     args = parser.parse_args()
     os.environ.setdefault("ABX_TODAY", DEFAULT_TODAY)
     from .common import DATA
     if args.reseed or not (DATA / "seed.json").exists():
         subprocess.run([sys.executable, "-m", "abx.seed"], check=True)
+    if args.one_process or os.environ.get("ABX_ONE_PROCESS") == "1":
+        port = int(os.environ.get("ABX_PORT") or os.environ.get("PORT") or "8000")
+        print(f"\nAbsaroka Business Exchange is starting in one process on port {port} (demo date {os.environ['ABX_TODAY']}).\n")
+        serve_one_process()
+        return
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))   # hosts stop with SIGTERM
     procs = start()
     print(f"\nAbsaroka Business Exchange is running (demo date {os.environ['ABX_TODAY']}).")

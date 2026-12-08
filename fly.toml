@@ -28,6 +28,6 @@ primary_region = 'iad'
     path = '/api/v1/clients'
 
 [[vm]]
-  memory = '1gb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1

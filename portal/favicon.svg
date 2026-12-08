@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#9e2a2b"/>
+  <!-- Austral sign: an A crossed by two bars -->
+  <g stroke="#fffbdb" fill="none" stroke-linecap="butt">
+    <path d="M17 52 L32 11 L47 52" stroke-width="7.5" stroke-linejoin="miter"/>
+    <path d="M10 33 H54 M10 42.5 H54" stroke-width="5"/>
+  </g>
+</svg>
