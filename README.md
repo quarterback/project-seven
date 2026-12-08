@@ -1,4 +1,4 @@
-# Absaroka Business Exchange
+# One Stop Business Portal (OSBP)
 
 A working proof of concept of **"form a business once."** Someone registers or reinstates a business
 across several independent government systems without entering the same information twice. An
