@@ -1,0 +1,20 @@
+{
+  "authority": "Absaroka Secretary of State",
+  "note": "Synthetic fees and rules for the demonstration. No payment is collected.",
+  "entity_types": {
+    "llc": {"label": "Limited liability company", "suffixes": ["LLC", "L.L.C.", "Limited Liability Company"], "formation_fee_cents": 5000},
+    "corporation": {"label": "Corporation", "suffixes": ["Inc.", "Incorporated", "Corp.", "Corporation", "Company", "Co."], "formation_fee_cents": 7500},
+    "nonprofit": {"label": "Nonprofit corporation", "suffixes": [], "formation_fee_cents": 3000},
+    "lp": {"label": "Limited partnership", "suffixes": ["LP", "L.P.", "Limited Partnership"], "formation_fee_cents": 7500},
+    "trade_name": {"label": "Trade name (sole proprietor)", "suffixes": [], "formation_fee_cents": 500}
+  },
+  "annual_report": {
+    "fee_cents": 1000,
+    "late_fee_cents": 2500,
+    "due": "last day of the month the business was formed, every year after the year of formation",
+    "window_days": 90
+  },
+  "administrative_dissolution_after_days": 180,
+  "reinstatement": {"fee_cents": 10000, "within_years": 5, "requires": ["every overdue annual report", "confirmation of the registered agent"]},
+  "governor_roles": ["member", "manager", "director", "officer", "partner", "owner"]
+}

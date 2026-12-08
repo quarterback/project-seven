@@ -1,0 +1,9 @@
+# Adapted from the X-Road 7 workshop (MIT, NIIS). No mail is sent in the demo.
+host: mail.example.org
+port: 587
+username: testuser
+password: secret
+use-ssl-tls: true
+contacts:
+  'AB:GOV:SOS': exchange@sos.absaroka.example
+  'AB:GOV:DOR': it@revenue.absaroka.example

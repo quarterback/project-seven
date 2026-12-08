@@ -1,0 +1,28 @@
+{
+  "authority": "City of Kettle Butte",
+  "note": "Synthetic fees and rules for the demonstration. No payment is collected.",
+  "jurisdiction": {"kind": "city", "place_ids": ["kettle-butte"], "description": "Businesses located inside Kettle Butte city limits"},
+  "license": {
+    "name": "Kettle Butte business license",
+    "term": "calendar year; every license expires December 31",
+    "renewal_window_opens": "11-01",
+    "late_fee_percent": 50,
+    "fee_by_employees_in_city": [
+      {"max": 5, "fee_cents": 4000},
+      {"max": 20, "fee_cents": 9000},
+      {"max": null, "fee_cents": 20000}
+    ]
+  },
+  "fields": [
+    {"id": "employees_in_city", "label": "Employees who work inside Kettle Butte city limits", "type": "integer", "required": true, "renewal": true},
+    {"id": "customers_visit", "label": "Do customers visit the business location?", "type": "boolean", "required": true},
+    {"id": "square_feet", "label": "Floor area used by the business, in square feet", "type": "integer", "required": false}
+  ],
+  "reviews": {
+    "food_service": "Food service needs a health inspection by the Kettle Butte Health Division before the license is issued.",
+    "alcohol": "Alcohol sales need a city liquor license review by the City Clerk.",
+    "child_care": "Child care needs a fire and life safety inspection before the license is issued.",
+    "personal_care": "Personal care businesses need a sanitation inspection before the license is issued."
+  },
+  "refused_when": ["the business is administratively dissolved with the Secretary of State"]
+}

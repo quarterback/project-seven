@@ -1,78 +1,178 @@
-# Project Seven
+# Absaroka Business Exchange
 
-## Transaction lifecycle SDK (experimental 0.1)
+A working proof of concept of **"form a business once."** Someone registers or reinstates a business
+across several independent government systems without entering the same information twice. An
+application the owner authorizes can do the same through an API.
 
-Keep track of what happens to a transaction when it crosses an organizational boundary. A processor can say it submitted a request; an institution can say it fulfilled the request; a resident can dispute the outcome. The SDK keeps each receipt and derives a transaction view without silently replacing conflicting claims.
+Absaroka is a fictional state. Its geography comes from
+[quarterback/absaroka](https://github.com/quarterback/absaroka): 105 counties and about 625 cities at
+roughly the scale of Kansas. Every business, person, license, tax account and fee here is synthetic.
+None of it describes a real government, business or person.
 
-This is an initial standalone prototype of the transaction, receipts and reconciliation components in the [Delegated Authority Exchange PRD](delegated-authority-exchange.md), not the full exchange or a completed X-Road implementation.
+## What it shows
 
-Python 3.10+, standard library only. SQLite provides persistence and serializes local writes. No model, API key, or network service is needed.
+Three kinds of institution run their own services, each with its own database, API and rules. None of
+them reads another's database.
 
-### Run
+| Authority | Decides | Exchange service |
+|---|---|---|
+| Secretary of State | Entity registration, annual reports, administrative dissolution and reinstatement. Also runs the **authority register** (who may act for whom). | `GOV/SOS/REGISTRY/registry`, `GOV/SOS/AUTHORITY/grants` |
+| Department of Revenue | Tax accounts, returns, tax standing | `GOV/DOR/TAX/tax` |
+| City of Kettle Butte | City business license: calendar year, fees by employee count, health inspection for food service | `LOC/KETTLE-BUTTE/LICENSING/licensing` |
+| Kettle Butte County | County registration for unincorporated places: July–June term, road and environmental reviews. Runs on a **legacy database behind an adapter**. | `LOC/KETTLE-BUTTE-COUNTY/LICENSING/licensing` |
 
-```sh
-python -m pip install .
-python -m unittest discover -s tests -v
-python examples/open311.py
+These sit on an exchange. It is **real [X-Road](https://x-road.global/) 7** (Central Server, test CA and
+two Security Servers, unmodified NIIS images), or, for development and tests, a small reference router
+that implements the same REST routing. On top of the exchange:
+
+- **Search** by name, ABI (Absaroka Business Identifier), location or status. One business view is
+  assembled from every authority, and each part says where it came from.
+- **The common application.** One shared record, standard transactions (`business.form`,
+  `tax.register`, `license.apply`) and the local authority's own extra questions. The portal finds the
+  local authority from the business's place by asking the exchange who offers licensing and what each
+  covers; no county or city is configured in the portal. An address can be given by its ZIP+4, which
+  names one place even where several places share a ZIP code. One status comes back, built from each
+  authority's receipt.
+- **Renewal and reinstatement.** Everything due, from every authority, cleared in one filing. State
+  standing, tax standing and local license status stay separate, because separate authorities decide them.
+- **Delegated filing.** An owner grants a bookkeeper or filing software specific actions for a period.
+  The software uses the same API as the portal. Every agency checks the grant with the authority
+  register before it acts. Each message carries the principal, the actor, the grant and a correlation id.
+- **An AI agent lane.** AI agents come in over MCP through `agents/absaroka_mcp.py`, which is one more
+  client of the filing API under owners' grants. It reads freely, prepares a filing without sending it,
+  and submits only what it prepared, once the owner says so.
+- **Under the hood.** Every exchange message behind a transaction, and each agency's own console with its
+  review queue.
+
+Fees are calculated and shown but never collected. Identity verification, payments, interstate
+federation, a general authorization platform and monitoring are out of scope.
+
+## Run it
+
+### Quick: reference router (Python only)
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m abx.run
 ```
 
-After merge, install from GitHub:
+Open http://127.0.0.1:8000. The API reference is at http://127.0.0.1:8000/docs. It seeds about 6,000
+businesses on first run; `--reseed` starts over. Set `ABX_PORT` to use another port.
 
-```sh
-python -m pip install 'git+https://github.com/quarterback/project-seven.git'
+### Put it online
+
+The Docker image on its own runs everything above, with the reference router, as one web service
+on one port (`PORT`, else 8000). It needs about 300 MB of memory and starts in seconds, seeding
+fresh data when its disk is empty.
+
+- **Render:** the repository has a blueprint, `render.yaml`. In Render choose **New → Blueprint**,
+  pick this repository and branch, and apply. The free plan sleeps after a period without visitors
+  and starts again on the next visit (with fresh data, as its disk does not persist).
+- **Anywhere else that runs a Dockerfile** (Fly.io, Railway, a server with Docker): build the image
+  and run it with port 8000 published, for example `docker run -p 8000:8000 <image>`.
+
+Everyone who opens it sees the same data and can sign in as any demonstration person, so it suits
+showing the design to a few people. To start over with fresh data, start a new container (on Render,
+restart or redeploy the service).
+
+### Real X-Road (Docker)
+
+```bash
+cd xroad
+docker compose up -d
+python3 setup.py
 ```
 
-No PyPI release yet.
+`setup.py` configures the X-Road instance `AB` through the Central Server and Security Server REST
+APIs, following the NIIS workshop guide's steps. It takes about ten minutes, mostly waiting for global
+configuration to reach the Security Servers. It is safe to run again. Then open http://localhost:8000.
+The services, portal and API are the same; only the exchange underneath differs. See
+[docs/xroad-investigation.md](docs/xroad-investigation.md).
 
-### Use
+Call a service through a Security Server yourself:
 
-```python
-from p7_transactions import Ledger
-
-ledger = Ledger("transactions.sqlite")
-tx = ledger.create(
-    principal="resident-001", processor="processor-a",
-    institution="tallmere", agent="agent-a",
-    action="open311.submit", delegation_id="grant-001",
-    idempotency_key="request-001",
-    request={"service_code": "pothole"},
-    timestamp="2026-12-08T12:00:00Z",
-)
+```bash
+curl -H 'X-Road-Client: AB/GOV/SOS/PORTAL' http://localhost:1080/r1/AB/GOV/SOS/REGISTRY/registry/capabilities
 ```
 
-The host validates authority, then records the authorization reference with a processor-issued `validated` receipt. Before a network request, persist `attempt_started`; a crash after that point leaves delivery uncertain. Record `submitted` only when transmission is known. Ask the receiving institution for status before retrying.
+### Tests
 
-```python
-ledger.append(tx["id"], receipt_id="auth-1", actor="processor-a",
-    kind="validated", reference="verified-authority-decision-1",
-    timestamp="2026-12-08T12:00:01Z")
-ledger.append(tx["id"], receipt_id="attempt-event-1", actor="processor-a",
-    kind="attempt_started", attempt_id="a1",
-    timestamp="2026-12-08T12:00:02Z")
+```bash
+python3 -m pytest tests
 ```
 
-The complete synthetic [Open311 example](examples/open311.py) demonstrates lost response, recovery from disk, receipt of the institutional outcome and a resident dispute. Inspect an existing journal using `p7-transactions --db transactions.sqlite TRANSACTION_ID`.
+The tests start the reference-router stack on port 8010 with fresh data and walk through each scenario.
+The same scenarios run over real X-Road against a freshly seeded Docker stack:
 
-### What it implements
+```bash
+ABX_TEST_BASE=http://127.0.0.1:8000 ABX_TEST_EXCHANGE=http://127.0.0.1:1080 \
+  ABX_TEST_EXCHANGE_LOCAL=http://127.0.0.1:2080 python3 -m pytest tests
+```
 
-- Durable transaction ID; exact idempotency replay, with conflicting reuse rejected.
-- Attributed receipts with actor, transaction, delegation, timestamp, evidence references and optional integrity reference.
-- Created, validated, submitted, acknowledged, accepted, pending, fulfilled, denied, cancelled, failed and disputed states.
-- Write-ahead attempt journal, uncertainty after interruption, no blind resubmission.
-- An institution's explicit not-received lookup can make another attempt eligible. The recipient must still deduplicate the original stable request key. The SDK never sends a request or retries automatically. The host must coordinate dispatch ownership; replaying an already-recorded attempt is not permission to send it again. Open disputes block retry eligibility.
-- Resident disputes and withdrawals without erasing the institutional record; incompatible terminal assertions and institution references remain visible.
-- Read-only snapshots and replay from stored receipts. Older progress receipts cannot regress a terminal result.
+## The demonstration people
 
-### Trafficlyte integration
+Sign in as any of them from the portal (choose **Sign in**). The date is fixed at 2026-12-08 so the
+stories hold. `ABX_TODAY` changes it.
 
-The [reference adapter](integrations/trafficlyte/README.md) invokes the actual Trafficlyte SDK at a pinned source revision. It gates each submission attempt and retry, stores the resulting authorization receipt, and independently checks the receiving policy before accepting. The example runs locally with synthetic consent records and simulated transport; the core transaction SDK remains dependency-free.
+| Person | Story |
+|---|---|
+| Dana Whitaker | Starting a bakery in Kettle Butte: state, tax and city in one application, with a city health inspection pending |
+| Luis Ortega | Ortega Saddle and Tack: delinquent with the state, two sales tax returns behind, city license expired. One filing clears all three. |
+| June Albrecht | High Plains Welding in Two Forks: administratively dissolved. Reinstatement, missing withholding returns and a lapsed county registration. |
+| Marcus Bell | Bell Prairie Seed in Halvorsen: Halvorsen is not on the exchange, so the portal says so instead of pretending |
+| Grace Lindqvist | Lindqvist Bookbinding: has authorized Mercer Bookkeeping to file for it |
+| Teresa Holm | Holm Prairie Books: has authorized Kestrel Assistant, an AI agent, for the annual report and city license, but not tax returns |
 
-### Responsibility boundaries
+Third-party software:
 
-Trafficlyte (used in the reference adapter) or another host authorization service decides whether the action is permitted. The host authenticates actors, verifies receipt integrity, enforces delegation scope/revocation before sending, and passes trusted identifiers and references into the journal. Project Seven does not independently verify those facts; an actor string is not authentication. X-Road is a potential transport, not required by this library. The recipient independently authorizes execution and enforces idempotency.
+```bash
+python3 clients/mercer_bookkeeping.py          # what Mercer would file for its clients
+python3 clients/mercer_bookkeeping.py --file   # file it
+```
 
-The local SQLite ledger is not a distributed consensus system, signed audit log, production security guarantee, or exactly-once delivery mechanism. Receipt IDs are globally unique within the database. The host must preserve them on replay. A dispute is a separate resident assertion; conflicting official outcomes have no automatic adjudication. The first institutional reference is retained for correlation while conflicting references are reported. The journal processes append order, not remote clock order; timestamps are recorded but do not determine truth. No data minimization/encryption or network federation is provided. Use synthetic records only for this prototype.
+An AI agent, through MCP. Add the server to any MCP host (Claude Code, Claude Desktop and others):
 
-### Roadmap
+```json
+{"mcpServers": {"absaroka": {"command": "python3", "args": ["agents/absaroka_mcp.py"],
+                             "env": {"ABX_API": "http://127.0.0.1:8000/api/v1"}}}}
+```
 
-The PRD calls for an independently deployed processor, institutional gateway, actual X-Road exchange, and a second participant and processor. This prototype comes before those integration experiments; release as a stable SDK should follow them. No registry, real government integration or production deployment is included.
+It signs in as the demonstration agent Kestrel Assistant unless `ABX_CLIENT_ID` and `ABX_CLIENT_SECRET`
+say otherwise. Ask it what Holm Prairie Books owes. Tools: `whoami`, `find_businesses`,
+`get_business`, `resolve_address`, `list_requirements`, `prepare_filing`, `submit_filing`, `get_filing`
+and `trace`. Standard library only.
+
+## Repository
+
+| Path | What |
+|---|---|
+| `abx/services/` | The institutions: `sos.py` (registry), `authority.py` (authority register), `dor.py`, `city.py`, `county.py` (adapter) with `county_legacy.py` (the old system) |
+| `abx/rules/` | Each authority's fees, terms, questions and reviews, as data |
+| `abx/gateway.py` | The public filing API and portal backend: one participant on the exchange |
+| `abx/router.py` | Reference router: the X-Road REST routing subset, for development |
+| `abx/catalog.json` | Members, subsystems, services and access rights. The router enforces it; `xroad/setup.py` registers it in X-Road. |
+| `abx/seed.py` | Deterministic synthetic records |
+| `portal/` | The portal: static HTML and JavaScript, no build step |
+| `clients/` | Example third-party client (standard library only) |
+| `agents/` | MCP server for AI agents (standard library only) |
+| `xroad/` | X-Road compose file, configuration and setup script |
+| `render.yaml` | Render blueprint for putting the single-service version online |
+| `data/absaroka.json` | Pinned copy of the shared geography (`tools/absaroka_sync.py` updates it) |
+| `docs/` | Architecture, filing API, X-Road investigation, reference systems, and the original PRD |
+
+## Transaction lifecycle SDK
+
+The standalone Python SDK and its Trafficlyte integration remain available alongside the exchange. See the [SDK documentation](docs/transaction-sdk.md) for installation, examples and tests. The business exchange currently uses its own filing and authority services; the SDK is not wired into those services.
+
+## Documents
+
+- [Architecture](docs/architecture.md): participants, messages, receipts and how authority is checked
+- [Filing API](docs/filing-api.md): for third-party software
+- [X-Road investigation](docs/xroad-investigation.md): what running on real X-Road took
+- [Reference systems](docs/reference-systems.md): Washington's Business Licensing Service, Finland's YTJ and X-Road
+- [Delegated Authority Exchange PRD](docs/delegated-authority-exchange.md): the longer-term direction
+
+## License
+
+The X-Road configuration in `xroad/` is adapted from the NIIS X-Road 7 workshop (MIT,
+`xroad/LICENSE-x-road-7-workshop`).

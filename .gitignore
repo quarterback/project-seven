@@ -8,3 +8,6 @@ dist/
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+var/
+*.pyc
+.pytest_cache/

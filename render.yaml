@@ -1,0 +1,10 @@
+# Render blueprint: the whole exchange in one web service, using the reference router.
+# In Render: New > Blueprint, pick this repository and branch, Apply.
+services:
+  - type: web
+    name: absaroka-business-exchange
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/clients
+    autoDeploy: true
