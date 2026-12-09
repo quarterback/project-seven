@@ -73,7 +73,7 @@ fresh data when its disk is empty.
   and run it with port 8000 published, for example `docker run -p 8000:8000 <image>`.
 
 Everyone who opens it sees the same data and can sign in as any demonstration person, so it suits
-showing the design to a few people. Send people to `/#/tour` for the guided walkthrough. To start over with fresh data, start a new container (on Render,
+showing the design to a few people. Send people to `/#/tour` for the guided walkthrough. A separate interactive walkthrough at `/#/demonstrations` covers recent and older dissolutions, state examination, expired eligibility and county onboarding. These proposed-policy scenarios are resettable and browser-local: they do not change the live exchange or shared registry. See [the reinstatement and county onboarding prototype notes](docs/service-demonstrations.md). To start over with fresh data, start a new container (on Render,
 restart or redeploy the service).
 
 ### Real X-Road (Docker)

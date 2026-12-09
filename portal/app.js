@@ -201,6 +201,7 @@ async function home() {
         agency's piece over the state data exchange and tracks each approval separately.
         <a href="#/exchange">Inspect the messages one application sends</a>.</p>
       <p>New to this demo? <a href="#/tour">Take the 5-minute tour</a> to see what each agency receives.</p>
+      <p><a href="#/demonstrations">Try reinstating a business, examining a filing or adding a county</a>.</p>
     </section>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
 }
