@@ -137,29 +137,72 @@ function needSignIn(next) {
 
 async function home() {
   app.innerHTML = h`
-    <h1>Form a business once.</h1>
-    <p class="lead">Register with the Secretary of State, open tax accounts with the Department of Revenue and get
-      your local license in one application. Renew, reinstate and check status for all of them in one place.</p>
-    <p><a class="button" href="#/tour">Take the guided tour</a> <span class="small muted">About five minutes. It shows
-      what each agency sees and what goes over the exchange.</span></p>
-    <p><a href="#/demonstrations">Explore reinstatement, filing examination and county onboarding</a> <span class="small muted">A separate interactive demonstration.</span></p>
-    <form class="search-big" id="s" role="search">
-      <input name="q" aria-label="Business name or ABI" placeholder="Business name or Absaroka Business Identifier">
-      <button>Search</button>
-    </form>
-    <div class="grid three" style="margin-top:1.5rem">
-      <div class="card"><h3>Start a business</h3><p>Find out what your business needs where it will operate. Then apply to
-        every agency with one form.</p><a href="#/start">Start an application</a></div>
-      <div class="card"><h3>Renew or reinstate</h3><p>See every report, tax return and license your business owes, and file
-        them all at once.</p><a href="#/mine">My businesses</a></div>
-      <div class="card"><h3>Use a bookkeeper or software</h3><p>Let a bookkeeper or filing service file for your business. You choose
-        what it can file, and you can take that permission back at any time.</p><a href="#/mine">Manage access</a></div>
-    </div>
-    <h2>How it works</h2>
-    <p>Each agency keeps its own records and follows its own rules. The portal sends each agency its part of your
-      application over the state's data exchange, then shows you where each part stands. Cities and counties join the
-      exchange one at a time. So far the City of Kettle Butte and Kettle Butte County have joined.
-      <a href="#/exchange">See the messages one application sends.</a></p>`;
+    <h1>Register, renew or reinstate a business</h1>
+    <p class="lead">Use this service to register a business with the Absaroka Secretary of State, open tax accounts with
+      the Department of Revenue and apply for a city or county business license. You answer one set of questions and
+      each agency gets the part it needs.</p>
+    <p>You can also use it to:</p>
+    <ul class="measure">
+      <li>file the annual reports, tax returns and license renewals your business owes</li>
+      <li>reinstate a business the state has dissolved</li>
+      <li>let a bookkeeper, filing service or AI assistant file for you</li>
+    </ul>
+    <p class="row"><a class="button" href="#/start">Register a business</a>
+      <a href="#/mine">Sign in to renew or reinstate</a></p>
+
+    <section class="card measure">
+      <h2>Look up a business</h2>
+      <form id="s" role="search">
+        <label for="home-q" class="home-search-label">Search by business name or Absaroka Business Identifier (ABI)</label>
+        <div class="search-big"><input id="home-q" name="q"><button>Search</button></div>
+      </form>
+    </section>
+
+    <section class="card measure">
+      <h2>What it costs</h2>
+      <table class="fit stack costs">
+        <tr><td>Registering with the Secretary of State</td><td>$50 for an LLC, $75 for a corporation, $5 for a trade name</td></tr>
+        <tr><td>Department of Revenue tax accounts</td><td>Free</td></tr>
+        <tr><td>City of Kettle Butte business license</td><td>$40 to $200 a year, depending on how many people work in the city</td></tr>
+        <tr><td>Kettle Butte County business registration</td><td>$25 a year, or $10 for a home-based business</td></tr>
+        <tr><td>Annual report</td><td>$10</td></tr>
+        <tr><td>Reinstating a dissolved business</td><td>$100, plus any overdue annual reports</td></tr>
+      </table>
+    </section>
+
+    <section class="card measure">
+      <h2>How long it takes</h2>
+      <p>The application has four steps. Most parts are approved as soon as you send them. Some
+        businesses need an agency to review them first, such as a health inspection for food service in Kettle Butte or a
+        road access review in the county. Your application shows each agency's decision as it arrives.</p>
+    </section>
+
+    <section class="card measure">
+      <h2>What you'll need</h2>
+      <ul>
+        <li>the business name and type (LLC, corporation, sole proprietor and so on)</li>
+        <li>the business address, with its ZIP+4 if you know it</li>
+        <li>the name and address of the registered agent</li>
+        <li>the names of the owners or officers</li>
+        <li>what the business does, how many people work there, and whether it sells taxable goods</li>
+      </ul>
+    </section>
+
+    <section class="card measure">
+      <h2>Where local licenses are included</h2>
+      <p>Every Absaroka business can register with the state and the Department of Revenue here. Local licenses are
+        included only where the city or county has joined: the City of Kettle Butte and Kettle Butte County. Anywhere else,
+        the application tells you to get the local license from the city or county directly.</p>
+    </section>
+
+    <section class="card measure">
+      <h2>How it works</h2>
+      <p>Each agency keeps its own records and sets its own rules. When you submit an application, this portal routes each
+        agency's piece over the state data exchange and tracks each approval separately.
+        <a href="#/exchange">Inspect the messages one application sends</a>.</p>
+      <p>New to this demo? <a href="#/tour">Take the 5-minute tour</a> to see what each agency receives.</p>
+      <p><a href="#/demonstrations">Try reinstating a business, examining a filing or adding a county</a>.</p>
+    </section>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
 }
 
@@ -233,8 +276,8 @@ async function businessPage(params, abi) {
     <p class="small"><a href="#/search">Find a business</a></p>
     <div class="spread"><h1>${e.name}</h1><div>${badge(e.status)}</div></div>
     <p class="muted">ABI <span class="mono">${e.abi}</span> · ${e.type_label} · ${e.place}, ${e.county}</p>
-    ${d.viewer_can_file ? raw(h`<div class="notice"><a href="#/due/${abi}">See everything due for this business</a> ·
-      <a href="#/access/${abi}">Who can file for it</a></div>`) : ""}
+    ${d.viewer_can_file ? raw(h`<p><a href="#/due/${abi}">See everything due for this business</a> ·
+      <a href="#/access/${abi}">Who can file for it</a></p>`) : ""}
     <div class="grid two">
       <div class="card">
         <h2>State registration</h2>
@@ -707,23 +750,21 @@ async function exchangePage(params) {
       It holds no agency's records. It asks each agency over the exchange, and each agency checks who is acting and
       what they're allowed to do before it answers.</p>
     <p>Exchange: <strong>${x.mode === "x-road" ? "X-Road Security Servers" : "reference router"}</strong> at <span class="mono">${x.exchange_url}</span></p>
-    <form id="t" class="card row">
-      <label for="txn" style="margin:0">Trace a transaction</label>
-      <input id="txn" name="txn" placeholder="txn-…" value="${params.txn || ""}" style="max-width:18rem">
-      <button>Show messages</button>
+    <form id="t">
+      <label for="txn">Trace a transaction</label>
+      <div class="search-big"><input id="txn" name="txn" placeholder="txn-…" value="${params.txn || ""}"><button>Show messages</button></div>
     </form>
     <div id="trace"></div>
-    <div class="grid two">
-      <div class="card"><h2>Participants</h2>
-        <p class="small muted">As the exchange lists them (<span class="mono">listClients</span>).</p>
-        <table>${members.map(m => h`<tr><td class="mono small">${[m.id.member_class, m.id.member_code, m.id.subsystem_code].filter(Boolean).join("/")}</td><td class="small">${m.name}</td></tr>`)}</table>
-      </div>
-      <div class="card"><h2>Who may call whom</h2>
-        <table>${x.access_rights.map(r => h`<tr><td class="mono small">${r.client}</td><td>→</td><td class="mono small">${r.service}</td></tr>`)}</table>
-        <h3>Cities and counties on the exchange</h3>
-        <ul class="small">${x.local_authorities.map(a => h`<li>${a.name}: ${(a.jurisdiction.place_ids || []).join(", ")}</li>`)}</ul>
-      </div>
-    </div>`;
+    <section class="card"><h2>Participants</h2>
+      <p class="small muted">As the exchange lists them (<span class="mono">listClients</span>).</p>
+      <table class="fit stack">${members.map(m => h`<tr><td class="mono small">${[m.id.member_class, m.id.member_code, m.id.subsystem_code].filter(Boolean).join("/")}</td><td class="small">${m.name}</td></tr>`)}</table>
+    </section>
+    <section class="card"><h2>Who may call whom</h2>
+      <table class="fit stack">${x.access_rights.map(r => h`<tr><td class="mono small">${r.client}</td><td class="mono small"><span aria-hidden="true">→ </span>${r.service}</td></tr>`)}</table>
+    </section>
+    <section class="card"><h2>Cities and counties on the exchange</h2>
+      <ul>${x.local_authorities.map(a => h`<li>${a.name}: ${(a.jurisdiction.place_ids || []).join(", ")}</li>`)}</ul>
+    </section>`;
   document.getElementById("t").onsubmit = e => { e.preventDefault(); location.hash = "#/exchange" + qs({ txn: form(e.target).txn.trim() }); };
   if (params.txn) showTrace(params.txn);
 }
@@ -797,6 +838,8 @@ async function route() {
   const [path, query] = (location.hash.slice(1) || "/").split("?");
   const params = Object.fromEntries(new URLSearchParams(query || ""));
   document.querySelectorAll(".mainnav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + path));
+  const current = document.querySelector(".mainnav a.active");
+  if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });   // on phones the nav scrolls sideways
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
     if (m) {

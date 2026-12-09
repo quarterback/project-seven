@@ -1,6 +1,6 @@
 # Service demonstrations: reinstatement and county onboarding
 
-Open `/#/demonstrations` directly, from the home page, or from the first or last step of the existing guided tour. The six steps share a browser-session case record. Reset clears only that record, never the shared registry.
+Open `/#/demonstrations` directly, from the home page, or from the first or last step of the existing guided tour. The six steps share a browser-session case record. **Start the demonstration over** clears only that record, never the shared registry.
 
 ## Policy basis
 
@@ -22,7 +22,7 @@ An alternative worth considering is Oregon's waiver for businesses that demonstr
 
 1. **High Plains Welding:** review the missed 2026 annual report, confirm the registered agent and certify authority. Submit the $135 assessed filing; the simulated registry approves immediately.
 2. **Solstice Machine:** dissolved October 27, 2023. The original name was taken after the two-year reservation period. Enter a new LLC name and choose an applicant not listed in the registry. Leave evidence unchecked and submit the $315 assessed filing. State standing is not restored yet.
-3. **State examiner:** open the same case. Approval is disabled without evidence. Request information, enter a reason, return to the applicant, include the simulated resolution, and resubmit. Approve, then return to the applicant to see the simulated certificate. Denial is also supported with a reason.
+3. **State examiner:** open the same case. If the applicant chose a role not listed in the state's records, **Approve** stays unavailable until proof is attached. Choose **Ask for more information**, enter a message, return to the applicant, include the simulated resolution, and resubmit. Approve, then return to the applicant to see the business reinstated under its original ABI. Denial is also supported with a reason.
 4. **Cedar Basin Supply:** five-year period expired October 27, 2025. New formation is the available path. It links to the existing portal's real demonstration formation flow; submitting there does change shared demo records.
 5. **Halvorsen County:** authorize participation, publish jurisdiction/fee/questions, simulate an adapter test, and activate the service. Halvorsen County's actual synthetic geography includes three unincorporated places (Bison Draw, David, Solomon Station) and five incorporated cities, which remain outside this proposed county registration service.
 6. **Prairie Instrument Repair:** before activation the county service is unavailable. After activation, a local registration is available for $45; answer the county's own questions, file and review the county receipt. Customer-facing premises require simulated clerk approval.
@@ -36,7 +36,7 @@ To implement this in the live demo, add persistent dissolution events and an exa
 ## Manual acceptance checks
 
 - Direct entry works and both tour entry points link to the walkthrough.
-- Reset clears the simulation without changing the shared demo.
+- **Start the demonstration over** clears the simulation without changing the shared demo.
 - Recent submission shows reinstated; older submission remains pending.
 - An unlisted signatory without evidence cannot be approved; returning for information and resubmitting with evidence enables approval.
 - Denial requires a reason; applicant sees that reason.
@@ -45,4 +45,4 @@ To implement this in the live demo, add persistent dissolution events and an exa
 - Local review changes only county status.
 - Back/next and direct step links retain case state for the browser session.
 
-These checks are a walkthrough for reviewers, not a report that browser tests have already been run.
+These checks are a walkthrough for reviewers. On December 9, 2026, all six steps were run in Chromium at 390 and 1280 pixels wide, with no script errors and no sideways scrolling.

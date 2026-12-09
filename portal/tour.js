@@ -58,116 +58,119 @@ function rowWith(selector, text) {
 
 const TOUR = [
   {
-    title: "Welcome to Absaroka",
+    title: "Take a tour of the portal",
     hash: () => "#/",
     target: () => document.querySelector(".mainnav"),
-    body: () => h`<p>Absaroka is a made-up US state. This site is a working model of a portal where a business owner deals
-      with the state, the tax department and local government in one place.</p>
-      <p>Each of those agencies keeps its own computer system and its own records. The portal keeps none of them. It
-      sends requests to each agency over a shared data exchange that connects their systems.</p>
-      <p>The tour takes about five minutes. It signs in, fills in forms and presses some buttons for you. You can click
-      around at any point and come back with <strong>Resume</strong>.</p>`,
+    body: () => h`<p>Absaroka is a made-up U.S. state. In this portal, you register and renew a business with the state,
+      the tax department and your city or county in one application.</p>
+      <p>Each agency keeps its own system and its own records. The portal sends your requests to each agency over a
+      shared data exchange.</p>
+      <p>The tour takes about five minutes. It signs in, fills in forms and clicks some buttons for you. You can leave
+      the tour at any point. Click <strong>Resume</strong> to come back.</p>`,
   },
   {
     title: "Choose who you are",
     hash: () => "#/sign-in",
     target: rowWith(".persona", "Dana Whitaker"),
-    body: () => h`<p>This demo doesn't check identity, so you pick a person to be. Each one has a different situation.</p>
-      <p>When you press <strong>Next</strong>, the tour signs you in as Dana Whitaker. She is opening a bakery in the City
-      of Kettle Butte.</p>`,
+    body: () => h`<p>Pick a person to play. Each one has a different situation. The demo skips identity checks, so you
+      can pick anyone.</p>
+      <p>Click <strong>Next</strong> to sign in as Dana Whitaker. Dana is opening a bakery in the City of Kettle Butte.</p>`,
     next: async () => actAs("P-100001"),
   },
   {
-    title: "What a bakery needs",
+    title: "See what your bakery needs",
     enter: async t => { await actAs("P-100001"); await tourDraft(t, 2); },
     hash: () => "#/start",
     target: () => document.querySelector(".parts"),
-    body: () => h`<p>Dana told the portal where the bakery will be and what it does. The portal asked each agency what it
-      requires and listed the three that apply:</p>
-      <ul><li>the Secretary of State registers the company</li><li>the Department of Revenue opens tax accounts</li>
-      <li>the City of Kettle Butte issues a business license</li></ul>
-      <p>Because it serves food, the bakery also needs a city health inspection. Each agency publishes its own rules,
-      and the portal reads them from the exchange. Nobody copied them into the portal.</p>`,
+    body: () => h`<p>You told the portal where your bakery will be and what it does. The portal asked each agency what
+      it requires. Three agencies apply:</p>
+      <ul><li>the Secretary of State registers your company</li><li>the Department of Revenue opens your tax accounts</li>
+      <li>the City of Kettle Butte issues your business license</li></ul>
+      <p>The city also requires a health inspection, because you'll serve food. Each agency publishes its own rules on
+      the exchange, and the portal reads them from there.</p>`,
   },
   {
-    title: "One form for all three",
+    title: "Fill in 1 form for 3 agencies",
     enter: async t => { await actAs("P-100001"); await tourDraft(t, 3); },
     hash: () => "#/start",
     target: () => document.querySelectorAll("#f > .card")[3] || document.querySelector("#f"),
-    body: t => h`<p>Dana fills in her business details once. The tour has filled them in for you, under the name
+    body: t => h`<p>You enter your business details once. The tour filled them in for you, using the name
       <strong>${t.bakery}</strong>.</p>
-      <p>The highlighted section holds the city's own questions. The city wrote them, so they appear in their own
-      section and go only to the city.</p>`,
+      <p>The section headed <strong>City of Kettle Butte</strong> has the city's own questions. The city wrote them,
+      and only the city gets your answers.</p>`,
   },
   {
-    title: "Send it",
+    title: "Send your application",
     enter: async t => { await actAs("P-100001"); if (!t.app_id) await tourDraft(t, 4); },
     hash: t => t.app_id ? `#/application/${t.app_id}` : "#/start",
     target: () => document.querySelector("#send") || document.querySelector(".parts"),
     body: t => t.app_id
-      ? h`<p>This application is already sent. Press <strong>Next</strong> to see what came back.</p>`
-      : h`<p>This page lists everything Dana entered and where it will go.</p>
-      <p>When you press <strong>Next</strong>, the tour sends the application. The portal then sends one request to each
-      agency over the exchange.</p>`,
+      ? h`<p>You already sent this application. Click <strong>Next</strong> to see the replies.</p>`
+      : h`<p>This page lists what you entered and which agency gets each part.</p>
+      <p>Click <strong>Next</strong> to send the application. The portal then sends one request to each agency over the
+      exchange.</p>`,
     next: tourSend,
   },
   {
-    title: "Three answers",
+    title: "Read the 3 replies",
     hash: t => `#/application/${t.app_id}`,
     target: () => document.querySelector(".parts"),
-    body: () => h`<p>Each agency answered on its own:</p>
-      <ul><li>The Secretary of State registered the bakery right away and gave it an Absaroka Business Identifier.</li>
+    body: () => h`<p>Each agency replied on its own:</p>
+      <ul><li>The Secretary of State registered your bakery right away. It gave the bakery an Absaroka Business
+      Identifier (ABI), the number every agency uses for it.</li>
       <li>The Department of Revenue opened a sales tax account and an employer withholding account.</li>
-      <li>The City of Kettle Butte received the license application. It is holding it for the health inspection.</li></ul>
-      <p>Every receipt on this page comes from the agency itself, not from the portal.</p>`,
+      <li>The City of Kettle Butte got your license application. The city will decide on it after the health
+      inspection.</li></ul>
+      <p>Each agency wrote its own receipt, and the portal shows them as they came back.</p>`,
   },
   {
-    title: "What went over the exchange",
+    title: "Follow your application across the exchange",
     hash: t => `#/exchange?txn=${t.txn}`,
     target: () => document.querySelector("#trace .card"),
-    body: () => h`<p>These are the messages Dana's application sent between systems. One tracking number ties them together.</p>
-      <p>Look for the rows that end in <strong>/verify</strong>. Before each agency acted, it asked the state's
-      permission register whether Dana could act for this business. No agency takes the portal's word for it.</p>
+    body: () => h`<p>These are the messages your application sent between systems. One tracking number ties them
+      together.</p>
+      <p>Look for the rows that end in <strong>/verify</strong>. Before acting, each agency asked the state's permission
+      register whether you can act for this business. Agencies check for themselves instead of trusting the portal.</p>
       <p>Open <strong>response</strong> on any row to see exactly what came back.</p>`,
   },
   {
-    title: "The city's side",
+    title: "Approve the inspection as the city",
     hash: () => "#/agencies?a=city",
     target: t => rowWith("#agency tr", t.bakery)() || document.querySelector("#agency .card:nth-child(2)"),
-    body: t => h`<p>This is the City of Kettle Butte's own screen, on the city's own system. Dana's bakery is waiting for
+    body: t => h`<p>This is the City of Kettle Butte's own screen, on the city's own system. Your bakery is waiting for
       its health inspection.</p>
-      <p>Press <strong>Approve</strong> on ${t.bakery} to pass the inspection, then press <strong>Next</strong>.</p>`,
+      <p>Click <strong>Approve</strong> next to ${t.bakery} to pass the inspection. Then click <strong>Next</strong>.</p>`,
   },
   {
-    title: "One business, put together live",
+    title: "See your business in one place",
     enter: async () => actAs("P-100001"),
     hash: t => `#/business/${t.abi}`,
     target: () => document.querySelector(".grid.two"),
-    body: () => h`<p>The portal builds this page on the spot from each agency's answer. If you approved the inspection,
-      the city license now shows as active.</p>
-      <p>Open <strong>Where this came from</strong> at the bottom to see which agency supplied each part.</p>`,
+    body: () => h`<p>The portal builds this page from each agency's answer every time you open it. If you approved the
+      inspection, your city license now shows as active.</p>
+      <p>Open <strong>Where this came from</strong> at the end of the page to see which agency supplied each part.</p>`,
   },
   {
-    title: "Renew everything at once",
+    title: "Renew with 3 agencies in 1 filing",
     enter: async () => actAs("P-100005"),
     hash: () => `#/due/${GRACE_ABI}`,
     target: () => document.querySelector("#f") || document.querySelector("main h1"),
-    body: () => h`<p>Now you're Grace Lindqvist, who runs a bookbinding shop. Three things are due at three agencies:</p>
+    body: () => h`<p>Now you're Grace Lindqvist, and you run a bookbinding shop. You owe three filings to three agencies:</p>
       <ul><li>the state annual report</li><li>an overdue sales tax return</li><li>the city license renewal</li></ul>
-      <p>She can file all three in one submission. The tour won't file it, so the next visitor sees the same thing.</p>`,
+      <p>You can file all three at once. The tour leaves them unfiled, so the next visitor sees the same page.</p>`,
   },
   {
-    title: "Letting a bookkeeper file",
+    title: "Let a bookkeeper file for you",
     enter: async () => actAs("P-100005"),
     hash: () => `#/access/${GRACE_ABI}`,
     target: () => document.querySelector("main table"),
-    body: () => h`<p>Grace has allowed Mercer Bookkeeping to file for her business. She chose which filings it can do
-      and for how long.</p>
-      <p>Mercer's software uses the same filing API as this portal. Each agency checks Grace's permission itself before it
-      accepts a filing. Grace can take the permission back here at any time.</p>`,
+    body: () => h`<p>You've allowed Mercer Bookkeeping to file for your business. You chose which filings it can make and
+      for how long.</p>
+      <p>Mercer's software files through the same public connection as this portal. Each agency checks your permission
+      before it accepts a filing. You can take the permission back on this page at any time.</p>`,
   },
   {
-    title: "An AI agent gets told no",
+    title: "Watch an AI assistant get turned down",
     enter: async t => {
       await actAs("P-100006");
       if (!t.teresa) t.teresa = (await api("/me")).businesses[0].abi;
@@ -175,28 +178,29 @@ const TOUR = [
     },
     hash: t => `#/exchange?txn=${t.agent_txn}`,
     target: () => [...document.querySelectorAll("#trace tr")].find(r => r.querySelector(".badge.bad")) || document.querySelector("#trace .card"),
-    body: () => h`<p>Teresa Holm let Kestrel Assistant, an AI agent, file her annual report and renew her city license.
-      She kept tax returns for herself.</p>
-      <p>The tour just had the agent try to file one of her tax returns. The agent signed in through the same filing
-      API, with no special access. It could read what Teresa owes, because her permission allows that. When it tried
-      to file the return, the permission register refused, and nothing was filed. The highlighted row is that refusal.</p>`,
+    body: () => h`<p>Now you're Teresa Holm. You let Kestrel Assistant, an artificial intelligence (AI) assistant, file
+      your annual report and renew your city license. You kept tax returns for yourself.</p>
+      <p>The tour just had the assistant try to file one of your tax returns. It signed in the same way any filing
+      software does, with no special access. It could read what you owe, because you allowed that.</p>
+      <p>When it tried to file the return, the permission register said no, and the Department of Revenue didn't accept
+      it. Look for the row marked <strong>Refused</strong>.</p>`,
   },
   {
-    title: "The permission register",
+    title: "Check the permission register",
     hash: () => "#/agencies?a=authority",
     target: () => [...document.querySelectorAll("#agency .card")].find(c => c.textContent.includes("Recent permission checks")),
-    body: () => h`<p>Every "may this person do this?" question goes here. The list shows each question an agency asked
-      and the answer, including the checks from Dana's application and the agent's refused tax return.</p>`,
+    body: () => h`<p>Agencies send every "may this person do this?" question here. The list shows each question and its
+      answer. It includes the checks from your bakery application and the assistant's refused tax return.</p>`,
   },
   {
     title: "Explore on your own",
     hash: () => "#/",
     target: () => null,
-    body: () => h`<p>That's the whole loop. A few things to try next:</p>
+    body: () => h`<p>You've seen the whole process. Some things to try next:</p>
       <ul><li>Sign in as Luis Ortega, whose business is behind at three agencies.</li>
       <li>Sign in as June Albrecht, whose business the state dissolved.</li>
-      <li>Read the <a href="/docs">filing API reference</a>, or the code on
-        <a href="https://github.com/quarterback/project-seven">GitHub</a>.</li></ul>`,
+      <li>Read the <a href="/docs">reference for software developers</a>.</li>
+      <li>Read <a href="https://github.com/quarterback/project-seven">the code on GitHub</a>.</li></ul>`,
   },
 ];
 
@@ -241,7 +245,7 @@ function tourRender(note) {
     <h2>${s.title}</h2>
     <div class="tour-body">${s.body(t)}</div>
     ${note ? raw(h`<div class="notice bad small">${note}</div>`) : ""}
-    ${!here && !tourBusy ? raw(`<p class="small">You've left this step's page.</p>`) : ""}
+    ${!here && !tourBusy ? raw(`<p class="small">Click <strong>Resume</strong> to go back to this step.</p>`) : ""}
     <div class="tour-actions">
       ${t.i > 0 ? raw(`<button class="secondary" data-tour="back">Back</button>`) : ""}
       ${!here && !tourBusy ? raw(`<button class="secondary" data-tour="resume">Resume</button>`) : ""}
