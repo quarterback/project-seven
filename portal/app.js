@@ -275,8 +275,8 @@ async function businessPage(params, abi) {
     <p class="small"><a href="#/search">Find a business</a></p>
     <div class="spread"><h1>${e.name}</h1><div>${badge(e.status)}</div></div>
     <p class="muted">ABI <span class="mono">${e.abi}</span> · ${e.type_label} · ${e.place}, ${e.county}</p>
-    ${d.viewer_can_file ? raw(h`<div class="notice"><a href="#/due/${abi}">See everything due for this business</a> ·
-      <a href="#/access/${abi}">Who can file for it</a></div>`) : ""}
+    ${d.viewer_can_file ? raw(h`<p><a href="#/due/${abi}">See everything due for this business</a> ·
+      <a href="#/access/${abi}">Who can file for it</a></p>`) : ""}
     <div class="grid two">
       <div class="card">
         <h2>State registration</h2>
