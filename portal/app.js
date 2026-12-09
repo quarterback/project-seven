@@ -142,6 +142,7 @@ async function home() {
       your local license in one application. Renew, reinstate and check status for all of them in one place.</p>
     <p><a class="button" href="#/tour">Take the guided tour</a> <span class="small muted">About five minutes. It shows
       what each agency sees and what goes over the exchange.</span></p>
+    <p><a href="#/demonstrations">Explore reinstatement, filing examination and county onboarding</a> <span class="small muted">A separate interactive demonstration.</span></p>
     <form class="search-big" id="s" role="search">
       <input name="q" aria-label="Business name or ABI" placeholder="Business name or Absaroka Business Identifier">
       <button>Search</button>
