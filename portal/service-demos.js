@@ -84,5 +84,17 @@ function render(params={}){
 const view=steps.includes(params.view)?params.view:"recent",d=read();
 if(view==="examiner")examiner(d);else if(view==="county")county(d);else if(view==="local")local(d);else applicant(view,d);
 }
-ROUTES.unshift([/^\/demonstrations$/,render]);
+// Offer the separate walkthrough from both ends of the existing guided tour.
+for (const step of [TOUR[0], TOUR[TOUR.length - 1]]) {
+  const original = step.body;
+  step.body = t => h`${original(t)}<p><a href="#/demonstrations">Open the reinstatement and county onboarding walkthrough.</a></p>`;
+}
+ROUTES.unshift([/^\/demonstrations$/, params => {
+  if (tourState()) {
+    tourSave(null);
+    document.querySelectorAll(".tour-target").forEach(e => e.classList.remove("tour-target"));
+    tourRender();
+  }
+  render(params);
+}]);
 })();
