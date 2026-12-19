@@ -1,8 +1,10 @@
 # One Stop Business Portal (OSBP)
 
-A working proof of concept of a state business portal. Someone registers or reinstates a business
-across several independent government systems without entering the same information twice. An
-application the owner authorizes can do the same through an API.
+**This demo shows how a business owner can register a business, open a tax account and apply for a local license through one website.**
+
+An owner enters the business details once. Each agency keeps its own records and decides whether to approve its part of the application. The owner can also authorize software to file on their behalf.
+
+The separate [Python SDK](docs/transaction-sdk.md) helps developers track what happens to a request after they send it to another organization.
 
 Absaroka is a fictional state. Its geography comes from
 [quarterback/absaroka](https://github.com/quarterback/absaroka): 105 counties and about 625 cities at
