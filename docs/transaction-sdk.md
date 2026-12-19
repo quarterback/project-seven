@@ -1,6 +1,10 @@
 # One Stop Business Portal SDK (experimental 0.1)
 
-Keep track of what happens to a transaction when it crosses an organizational boundary. A processor can say it submitted a request; an institution can say it fulfilled the request; a resident can dispute the outcome. The SDK keeps each receipt and derives a transaction view without silently replacing conflicting claims.
+**This Python library keeps a record of requests that pass between organizations.**
+
+Suppose a resident reports a pothole. The city closes the work order. The resident sends a photo showing the hole is still there. The library keeps both accounts on the same request. A reviewer can see the city’s decision and the resident’s objection side by side.
+
+If a connection drops after your application sends a request, the library remembers the attempt. Your application can check with the recipient before it sends the request again. [See the 311 example](https://github.com/quarterback/project-seven/blob/main/examples/open311.py).
 
 This is an initial standalone prototype of the transaction, receipts and reconciliation components in the [Delegated Authority Exchange PRD](delegated-authority-exchange.md), not the full exchange or a completed X-Road implementation.
 
