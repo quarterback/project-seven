@@ -16,7 +16,7 @@ const GUIDE_KEY = "abx.guide";            // sessionStorage: where this visitor 
 const GUIDE_LEFT = "abx.guide.left";      // sessionStorage: the visitor closed the guide in this session
 const GUIDE_DONE = "abx.guide.done";      // localStorage: the visitor finished it, so it no longer opens by itself
 const DANA = "P-100001", MARCUS = "P-100004", GRACE = "P-100005", TERESA = "P-100006";
-const GUIDE_MINUTES = 13;                 // how long the guide takes to play; tests keep this in step with the text
+const GUIDE_MINUTES = 8;                  // how long the guide takes to play; tests keep this in step with the text
 
 // --- The decisions ------------------------------------------------------------------------
 // One list feeds both the guide and the page at #/decisions. q is the reader's question. a answers it: what we
@@ -25,117 +25,81 @@ const GUIDE_MINUTES = 13;                 // how long the guide takes to play; t
 const DECISIONS = {
   look: {
     q: "Why does the site look plain?",
-    a: [`The screens copy the look of systems that states run today: forms, tables, status labels and staff screens.`,
-      `The proposal is about how agency systems connect, and a new visual design would draw attention to the
-      screens. The design also has to work with the systems agencies already have, so the demo shows it working
-      with screens like theirs.`],
+    a: [`It copies the look of systems states run today. The proposal is about how agency systems connect, and it has
+      to work with the screens agencies already have.`],
   },
   identity: {
     q: "Why doesn't the demo check who you are?",
-    a: [`We assumed a state already has a sign-in service that proves identity, so the demo leaves it out. The demo
-      deals with the question that follows sign-in: who may act for which business.`],
+    a: [`We assumed the state already has a sign-in service. The demo covers what follows sign-in: who may act for
+      which business.`],
   },
   rules: {
     q: "Where do the local rules come from?",
-    a: [`Each agency publishes its own fees, questions and reviews on the exchange. The portal asks the exchange which
-      agency licenses businesses at an address, then reads that agency's rules.`,
-      `The alternative was a central table of every local government's rules, kept up to date by the state. With
-      this design, each city or county has to publish its rules in a standard format and keep them current.`],
+    a: [`Each agency publishes its own fees, questions and reviews, and the portal reads them from the exchange. The
+      alternative was a central table kept by the state. The cost is that each city or county must keep its rules
+      current.`],
   },
   record: {
     q: "Why not use one statewide form?",
-    a: [`Agencies need different things. The portal collects once the facts that every agency needs: name, address,
-      owners, activity and employees. A city's extra questions are asked once and go only to that city.`,
-      `One statewide form would make every agency accept the same questions. This design asks agencies to agree
-      only on the shared facts and a short list of standard requests. Forming a business and applying for a license
-      are two of those requests.`],
+    a: [`The portal collects the shared facts once and sends a city's extra questions only to that city. Agencies only
+      have to agree on the shared facts and a short list of standard requests.`],
   },
   order: {
     q: "Which agency acts first?",
-    a: [`The Secretary of State acts first, because the other agencies need the identifier it issues. After that, the
-      Department of Revenue and the city each handle their part without waiting for the other.`,
-      `The alternative was a fixed sequence in which each agency waits for the one before it. Without that
-      sequence, an application can be partly complete. The state may have registered the business while the city
-      is still reviewing it, and the portal has to show that.`],
+    a: [`The Secretary of State acts first, because the others need the identifier it issues. Revenue and the city
+      then work independently. An application can be partly complete, and the portal shows that.`],
   },
   receipts: {
     q: "Who approves the application?",
-    a: [`Each agency approves its own part and replies with a receipt in a common format. The portal shows the
-      receipts together and approves nothing itself. The status beside the business name only says whether every
-      agency has finished.`,
-      `The alternative was one approval from the portal. That would hide the fact that several agencies each made
-      a decision, so owners see a status for each agency.`],
+    a: [`Each agency approves its own part and sends a receipt. The portal shows the receipts together and approves
+      nothing. One approval from the portal would hide that several agencies each decided.`],
   },
   exchange: {
     q: "How do agencies share information?",
-    a: [`Each agency offers a few services on a shared exchange, and other agencies send requests to those services.
-      No agency reads another agency's database. The design uses X-Road, the open-source exchange that Estonia and
-      Finland run.`,
-      `The alternatives were one central database or a custom connection between every pair of agencies. With an
-      exchange, each agency has to run its own connection and agree on message formats.`],
+    a: [`Each agency offers services on a shared exchange, and no agency reads another's database. The design uses
+      X-Road, the open-source exchange that Estonia and Finland run. The alternatives were a central database or
+      custom connections between agencies.`],
   },
   consoles: {
     q: "Do agency staff have to change systems?",
-    a: [`City staff keep using the city's own system and record the decision there. The portal asks the city for the
-      result and cannot make or change the decision.`,
-      `The alternative was one case system shared by every agency. Keeping separate systems means each agency's
-      review takes as long as it does today.`],
+    a: [`City staff keep their own system and record the decision there. The portal asks for the result and cannot
+      change it. The alternative was one case system for every agency.`],
   },
   nocopy: {
     q: "Where does the portal keep business records?",
-    a: [`The portal keeps no copy of agency records. It builds a business's page from each agency's answer when someone
-      opens it. If an agency doesn't answer, the page says so.`,
-      `The alternative was a master record copied from the agencies each night, which could be out of date. With
-      this design, the page is only as fast and as available as the agencies behind it.`],
+    a: [`The portal keeps no copy. It builds each business page from the agencies' answers when someone opens it. The
+      alternative was a nightly copy, which could be out of date.`],
   },
   status: {
     q: "Why isn't there one overall status?",
-    a: [`Each agency applies its own law. A business can be in good standing with the state, behind with the
-      Department of Revenue and unlicensed in its city at the same time. The portal shows each agency's answer
-      next to the others.`,
-      `A single status for the whole business would be a judgment that no agency made. The portal therefore gives
-      no single answer about whether a business is in order.`],
+    a: [`Each agency applies its own law, so a business can be current with one agency and behind with another. One
+      overall status would be a judgment that no agency made.`],
   },
   grants: {
     q: "How does a bookkeeper get permission to file?",
-    a: [`The owner gives permission by choosing which filings a bookkeeper or software may make and until what date.
-      The owner can end the permission at any time. The software then files through the same public connection
-      that this portal uses.`,
-      `Without this, owners share passwords with bookkeepers, or software copies information from screens. The
-      design adds a register of permissions for the state to run and one more task for owners.`],
+    a: [`The owner chooses which filings the bookkeeper may make and until when, and can end the permission at any
+      time. The alternative is owners sharing passwords.`],
   },
   agents: {
     q: "What can an AI assistant do?",
-    a: [`An AI assistant can do what the owner allows. It signs in the way filing software does and has the same
-      limits. It can prepare a filing without sending it, and it sends only what the owner has approved. When an
-      agency refuses a request, the assistant receives the reason and can explain it to the owner.`,
-      `The alternatives were a separate channel for AI or no access for AI. In this design, the owner approves a
-      filing inside the assistant's own app, and the state doesn't control that app.`],
+    a: [`An AI assistant can do only what the owner allows. It signs in like any filing software, prepares a filing
+      and sends it after the owner approves. The owner approves inside the assistant's own app, which the state
+      doesn't control.`],
   },
   verify: {
     q: "Who checks that a filer has permission?",
-    a: [`Every agency checks for itself. Before an agency acts, it asks the permission register whether this person
-      or software may do this for this business. The register records each check. If an owner ends a permission
-      partway through a filing, the remaining parts stop.`,
-      `The alternative was for the portal to check once and for agencies to rely on that check. Separate checks
-      mean more messages for each filing, and the register has to be available whenever an agency acts.`],
+    a: [`Every agency asks the permission register before it acts, and the register records each check. The
+      alternative was for agencies to rely on the portal's check. The cost is more messages for each filing.`],
   },
   adapter: {
     q: "Does an agency need a new system to join?",
-    a: [`An agency can join with the system it has. The county keeps its existing database, and a small adapter
-      translates between the county's record format and the standard messages.`,
-      `The alternative was to require every agency to modernize before joining. With an adapter, the old system's
-      limits remain. The county's file has no field for a ZIP+4 or a tracking number. The adapter drops the last
-      four digits of the ZIP code and puts a shortened tracking number in a remarks field.`],
+    a: [`The county kept its database. A small adapter translates between its records and the standard messages. The
+      old system's limits remain. For example, its file has no field for a ZIP+4.`],
   },
   gradual: {
     q: "What happens where a city hasn't joined?",
-    a: [`State registration and tax accounts work for every business. The portal includes a local license only where
-      the local government has joined. Elsewhere, the portal says the city isn't connected and tells the owner to
-      contact the city.`,
-      `A new county joins by registering its service and publishing its rules, with no change to the portal. The
-      alternative was to wait until every local government was ready. Joining one at a time means coverage will be
-      uneven for a long time.`],
+    a: [`State registration and tax accounts still work. The portal says the city isn't connected and sends the owner
+      to the city. Cities and counties can join one at a time, so coverage will be uneven for a while.`],
   },
 };
 
@@ -268,23 +232,18 @@ const GUIDE = [
     title: "What is this site?", why: "look",
     hash: () => "#/",
     target: () => null,
-    see: () => h`<p>This site is a working model of a state business portal. It tests whether a business owner can deal
-      with the state, the tax department and a city or county in one place. Each agency keeps its own system,
-      records and decisions.</p>
-      <p>Absaroka is a made-up state with invented businesses and people. The software works as it would in a real
-      state. Each agency is a separate service with its own database, and the pages show real requests passing
-      between them.</p>
-      <p>This guide plays by itself and takes about ${GUIDE_MINUTES} minutes. It signs in, fills in the forms and moves through
-      the portal for you. On each page, it explains what we decided and why.</p>`,
+    see: () => h`<p>This is a working model of a state business portal. An owner deals with the state, the tax
+      department and a city or county in one place. Each agency keeps its own system and decisions.</p>
+      <p>Absaroka and its businesses are invented, but each agency here is a separate service with its own database.</p>
+      <p>This guide plays by itself in about ${GUIDE_MINUTES} minutes.</p>`,
   },
   {
     title: "The guide signs in as a business owner", why: "identity",
     enter: async t => { t.was_dana = signedInAs(DANA); },
     hash: () => "#/sign-in",
     target: rowWith(".persona", "Dana Whitaker"),
-    see: () => h`<p>The demo has six business owners, each in a different situation. The guide follows three of them.</p>
-      <p>The first is Dana Whitaker, who is opening a bakery in the City of Kettle Butte. The guide signs in as Dana
-      next.</p>`,
+    see: () => h`<p>The guide follows three of the demo's six owners. It signs in first as Dana Whitaker, who is opening a
+      bakery in the City of Kettle Butte.</p>`,
     act: async () => actAs(DANA),
     // The visitor pressed the page's own Sign in as Dana button.
     passed: async t => !t.was_dana && signedInAs(DANA) && location.hash !== "#/sign-in",
@@ -294,22 +253,16 @@ const GUIDE = [
     enter: async t => { await actAs(DANA); await guideDraft(t, 2); },
     hash: () => "#/start",
     target: () => document.querySelector(".parts"),
-    see: () => h`<p>Dana has told the portal where the bakery will be and what it does. The portal asked each agency
-      what it requires, and three agencies answered:</p>
-      <ul><li>the Secretary of State registers the company</li>
-      <li>the Department of Revenue opens its tax accounts</li>
-      <li>the City of Kettle Butte issues its business license</li></ul>
-      <p>The city also requires a health inspection, because the bakery serves food.</p>`,
+    see: () => h`<p>Three agencies answered. The Secretary of State registers the company, the Department of Revenue opens
+      tax accounts, and the City of Kettle Butte issues a license. The city also requires a health inspection.</p>`,
   },
   {
     title: "Dana fills in 1 form for 3 agencies", why: "record",
     enter: async t => { await actAs(DANA); await guideDraft(t, 3); },
     hash: () => "#/start",
     target: () => document.querySelectorAll("#f > .card")[3] || document.querySelector("#f"),
-    see: t => h`<p>Dana enters the business details once. The guide has filled them in, using the name
-      <strong>${t.bakery}</strong>.</p>
-      <p>The outlined section holds the City of Kettle Butte's own questions. The city wrote them, and only the city
-      receives the answers.</p>`,
+    see: t => h`<p>Dana enters the details once. The guide filled them in as <strong>${t.bakery}</strong>.</p>
+      <p>The outlined questions are the city's own, and only the city receives the answers.</p>`,
   },
   {
     title: "The portal sends each agency its part", why: "order",
@@ -317,10 +270,8 @@ const GUIDE = [
     hash: t => t.app_id ? `#/application/${t.app_id}` : "#/start",
     target: () => document.querySelector("#send") || document.querySelector(".parts"),
     see: t => t.app_id
-      ? h`<p>The guide has already sent this application. The next step shows the replies.</p>`
-      : h`<p>This page lists what Dana entered and which agency receives each part.</p>
-      <p>The guide sends the application next. The portal then sends one request to each agency over the
-      exchange.</p>`,
+      ? h`<p>The guide has already sent this application.</p>`
+      : h`<p>This page shows which agency receives each part. The guide sends the application next.</p>`,
     act: guideSend,
     // The visitor pressed the page's own Send button: carry on with the application that made.
     passed: async t => {
@@ -345,12 +296,10 @@ const GUIDE = [
     },
     hash: t => `#/application/${t.app_id}`,
     target: () => document.querySelector(".parts"),
-    see: t => h`<ul><li>The Secretary of State registered the bakery and gave it an Absaroka Business Identifier (ABI).
-      Every agency uses that number for the business.</li>
-      <li>The Department of Revenue opened a sales tax account and an employer withholding account.</li>
-      <li>The City of Kettle Butte received the license application and will decide after the health inspection.</li></ul>
-      ${t.counts ? raw(h`<p>The application took ${t.counts.sent} messages between systems. In ${t.counts.checks} of them, an
-      agency checked that Dana may act for this business.</p>`) : ""}`,
+    see: t => h`<p>The state registered the bakery and issued its Absaroka Business Identifier (ABI). Revenue opened two tax
+      accounts. The city will decide after the health inspection.</p>
+      ${t.counts ? raw(h`<p>The application took ${t.counts.sent} messages, and ${t.counts.checks} of them checked Dana's
+      permission.</p>`) : ""}`,
   },
   {
     title: "The exchange records every message", why: "exchange",
@@ -364,13 +313,11 @@ const GUIDE = [
       return rows.length ? rows : document.querySelector("#trace .card");
     },
     show: () => { const d = document.querySelector("#trace tr.guide-target details"); if (d) d.open = true; },
-    see: t => h`<p>This page lists the messages that the application sent. One tracking number connects them.</p>
-      <p>The outlined rows end in <strong>/verify</strong>. In each one, an agency asked the state's permission
-      register whether Dana may act for this business. The guide has opened the first reply, which shows what the
-      register answered.</p>
+    see: t => h`<p>One tracking number connects the application's messages. In each outlined row, an agency asked the
+      permission register whether Dana may act for this business. The guide opened the first reply.</p>
       <p>${t.exchange === "x-road"
-        ? "This copy of the demo runs on X-Road Security Servers."
-        : "This hosted copy uses a small substitute for X-Road that routes messages in the same way. The same services also run on X-Road itself."}</p>`,
+        ? "This copy of the demo runs on X-Road."
+        : "This hosted copy uses a substitute for X-Road that routes messages the same way."}</p>`,
   },
   {
     title: "The city decides on the health inspection", why: "consoles",
@@ -378,12 +325,9 @@ const GUIDE = [
     hash: () => "#/agencies?a=city",
     target: t => rowWith("#agency tr", t.bakery)() || [...document.querySelectorAll("#agency .card")][1],
     see: t => t.decided
-      ? h`<p>The city has recorded its decision in its own system, and ${t.bakery} has left the review list.</p>
-        <p>The city sent nothing to the portal. The next page asks the city for the result.</p>`
-      : h`<p>This screen belongs to the City of Kettle Butte and runs on the city's system. City staff would reach it
-        on the city's network.</p>
-        <p>${t.bakery} is waiting for its health inspection. The guide approves it next, as a city employee
-        would.</p>`,
+      ? h`<p>The city recorded its decision in its own system. The next page asks the city for the result.</p>`
+      : h`<p>This screen is the city's own system. ${t.bakery} is waiting for its health inspection, and the guide
+        approves it next.</p>`,
     act: async t => {
       if (t.decided) return;
       const r = await bakeryReview(t);
@@ -403,30 +347,24 @@ const GUIDE = [
     hash: t => `#/business/${t.abi}`,
     target: () => document.querySelector(".grid.two"),
     show: () => { const d = document.querySelector("main details.card"); if (d) d.open = true; },
-    see: () => h`<p>The guide is signed in as Dana again. This page shows the state registration, the tax accounts and
-      the city license together. The city license now shows the city's decision.</p>
-      <p>The guide has opened a list at the end of the page. It names the agency that supplied each part.</p>`,
+    see: () => h`<p>The registration, tax accounts and city license appear together, and the license shows the city's
+      decision. The list the guide opened at the end of the page names the agency behind each part.</p>`,
   },
   {
     title: "Grace owes 3 filings to 3 agencies", why: "status",
     enter: async t => { await actAs(GRACE); await abiOf(t, GRACE); },
     hash: t => `#/due/${abiFor(t, GRACE)}`,
     target: () => document.querySelector(".grid.three") || document.querySelector("main h1"),
-    see: () => h`<p>The guide is now signed in as Grace Lindqvist, who runs a bookbinding shop. Grace owes a state annual
-      report, an overdue sales tax return and a city license renewal. Grace can file all three on this page at
-      once.</p>
-      <p>The outlined row shows where the shop stands with each agency. The guide leaves the filings unsent, so the
-      next visitor sees the same page.</p>`,
+    see: () => h`<p>Grace Lindqvist owes a state annual report, an overdue sales tax return and a city license renewal, and
+      can file all three here at once. The outlined row shows the shop's standing with each agency.</p>`,
   },
   {
     title: "Grace lets a bookkeeper file", why: "grants",
     enter: async t => { await actAs(GRACE); await abiOf(t, GRACE); },
     hash: t => `#/access/${abiFor(t, GRACE)}`,
     target: () => document.querySelector("main table"),
-    see: () => h`<p>Grace has allowed Mercer Bookkeeping to file for the shop. Grace chose which filings Mercer can make
-      and for how long, and can end the permission on this page.</p>
-      <p>Mercer's software doesn't use these screens. It files through the same public connection that this portal
-      uses.</p>`,
+    see: () => h`<p>Grace allowed Mercer Bookkeeping to make certain filings until a set date. Mercer's software files through
+      the same public connection as this portal.</p>`,
   },
   {
     title: "An AI assistant tries a filing it may not make", why: "agents",
@@ -436,60 +374,49 @@ const GUIDE = [
     },
     hash: t => `#/exchange?txn=${t.agent_txn}`,
     target: () => [...document.querySelectorAll("#trace tr")].find(r => r.querySelector(".badge.bad")) || document.querySelector("#trace .card"),
-    see: () => h`<p>The guide is now signed in as Teresa Holm. Teresa lets Kestrel Assistant, an artificial intelligence
-      (AI) assistant, file the annual report and renew the city license. Teresa's permission doesn't cover tax
-      returns.</p>
-      <p>The guide has just had the assistant try to file a tax return for Teresa. The outlined row shows the
-      result. The permission register refused, and the Department of Revenue didn't accept the return.</p>`,
+    see: () => h`<p>Teresa Holm lets Kestrel Assistant, an artificial intelligence (AI) assistant, file the annual report and
+      renew the city license. Tax returns are not included.</p>
+      <p>The guide had the assistant try a tax return. The outlined row shows the permission register refusing it.</p>`,
   },
   {
     title: "The permission register records every check", why: "verify",
     hash: () => "#/agencies?a=authority",
     target: () => [...document.querySelectorAll("#agency .card")].find(c => c.textContent.includes("Recent permission checks")),
-    see: () => h`<p>The Secretary of State runs this register. Agencies ask it whether a person or software may take an
-      action for a business.</p>
-      <p>The outlined list shows each question and its answer. It includes the checks from the bakery application
-      and the assistant's refused tax return.</p>`,
+    see: () => h`<p>The Secretary of State runs this register. The outlined list shows each permission question and its
+      answer, including the assistant's refused tax return.</p>`,
   },
   {
     title: "The county joined with its old system", why: "adapter",
     hash: () => "#/agencies?a=county",
     target: () => [...document.querySelectorAll("#agency .card")].find(c => c.textContent.includes("Legacy records")),
-    see: () => h`<p>This screen belongs to Kettle Butte County. The outlined table shows the county's records as its old
-      system stores them, with short codes in capital letters and dates written as eight digits.</p>
-      <p>The county is on the exchange. Owners in the county apply and renew through the portal in the same way as
-      owners in the city.</p>`,
+    see: () => h`<p>The outlined table shows Kettle Butte County's records as its old system stores them. Owners in the county
+      still apply and renew through the portal.</p>`,
   },
   {
     title: "Halvorsen hasn't joined, and the portal says so", why: "gradual",
     enter: async t => { await abiOf(t, MARCUS); },
     hash: t => `#/business/${abiFor(t, MARCUS)}`,
     target: () => [...document.querySelectorAll("main .notice")].pop() || document.querySelector(".grid.two"),
-    see: () => h`<p>Bell Prairie Seed is in Halvorsen, a city that isn't on the exchange. The page shows the state
-      registration and tax accounts as usual.</p>
-      <p>For the local license, the outlined note says that Halvorsen isn't connected and that the owner deals with
-      the city directly.</p>`,
+    see: () => h`<p>Bell Prairie Seed is in Halvorsen, which isn't on the exchange. The state registration and tax accounts
+      appear as usual. The outlined note sends the owner to the city for the local license.</p>`,
   },
   {
     title: "One page lists every decision",
     hash: () => "#/decisions",
     target: () => null,
-    see: () => h`<p>The guide has shown an application, a city's decision, renewals and two kinds of filing software. It
-      has also shown a county's old system and a city outside the exchange.</p>
-      <p>This page lists the decision behind each one, with the alternative and the cost. It also says which parts
-      of the demo are stand-ins and what the demo leaves out. The bar at the top of every page links to it.</p>`,
+    see: () => h`<p>This page lists each decision from the guide, which parts of the demo are stand-ins and what the demo leaves
+      out. The bar at the top of every page links to it.</p>`,
   },
   {
     title: "What can you try next?",
     hash: () => "#/",
     target: () => null,
-    see: () => h`<p>The guide ends here, and the portal stays open for you to use. You could:</p>
+    see: () => h`<p>The portal stays open for you to use. You could:</p>
       <ul><li><a href="#/sign-in">sign in</a> as Luis Ortega, whose business is behind with three agencies</li>
       <li>sign in as June Albrecht, whose business the state dissolved</li>
-      <li><a href="#/demonstrations">try reinstating a business, examining a filing or adding a county</a></li>
-      <li>read the <a href="/docs">reference for software developers</a> or
-      <a href="https://github.com/quarterback/project-seven">the code on GitHub</a></li></ul>
-      <p>Everyone who opens this site shares the same data. The data starts fresh when the server restarts.</p>`,
+      <li><a href="#/demonstrations">try reinstating a business or adding a county</a></li>
+      <li>read the <a href="/docs">developer reference</a> or
+      <a href="https://github.com/quarterback/project-seven">the code</a></li></ul>`,
   },
 ];
 
@@ -537,11 +464,11 @@ function guideSeconds() {
 function clockLine(t) {
   const n = `Step ${t.i + 1} of ${GUIDE.length}.`;
   if (guideBusy) return `${n} Working…`;
-  if (!guideHere(t)) return `${n} The guide waits while you use the portal.`;
-  if (t.i === GUIDE.length - 1) return `${n} The guide ends here.`;
-  if (!t.playing) return `${n} The guide is paused.`;
+  if (!guideHere(t)) return `${n} Waiting while you use the portal.`;
+  if (t.i === GUIDE.length - 1) return n;
+  if (!t.playing) return `${n} Paused.`;
   const s = Math.max(1, Math.ceil(guideClock.left));
-  return `${n} The next step starts in ${s} second${s === 1 ? "" : "s"}.`;
+  return `${n} Next step in ${s} second${s === 1 ? "" : "s"}.`;
 }
 
 function guideRender(note) {
@@ -555,8 +482,8 @@ function guideRender(note) {
     guidePanel().className = "guide-offer";
     guidePanel().innerHTML = h`
       <h2>Do you want the guided demo?</h2>
-      <p>You're signed in as ${guideOffer}. The guide follows three business owners through this portal and explains
-        what we decided and why. It plays by itself and takes about ${GUIDE_MINUTES} minutes.</p>
+      <p>You're signed in as ${guideOffer}. The guide plays by itself in about ${GUIDE_MINUTES} minutes and explains
+        what we decided.</p>
       <p class="guide-buttons"><button data-g="start">Start the guided demo</button>
         <button class="secondary" data-g="later">Not now</button></p>`;
     return guideWire(held);
@@ -564,7 +491,7 @@ function guideRender(note) {
   const s = GUIDE[t.i], last = t.i === GUIDE.length - 1;
   if (t.hidden) {
     guidePanel().className = "guide-tab";
-    guidePanel().innerHTML = h`<button data-g="show">Show the guided demo (step ${t.i + 1} of ${GUIDE.length})</button>`;
+    guidePanel().innerHTML = h`<button data-g="show">Show guide (step ${t.i + 1} of ${GUIDE.length})</button>`;
     return guideWire(held);
   }
   const here = guideHere(t);
@@ -582,18 +509,18 @@ function guideRender(note) {
       </details>
     </div>
     <div class="guide-controls">
-      <p id="guide-clock">${note ? `Step ${t.i + 1} of ${GUIDE.length}. The guide has stopped.` : clockLine(t)}</p>
+      <p id="guide-clock">${note ? `Step ${t.i + 1} of ${GUIDE.length}. Stopped.` : clockLine(t)}</p>
       <p class="guide-buttons">
         ${guideBusy ? raw(`<button disabled>Working…</button>`)
           : note ? raw(`<button data-g="resume">Try again</button>`)
           : !here ? raw(h`<button data-g="resume">Go back to step ${t.i + 1}</button>`)
-          : last ? raw(`<button data-g="finish">Close the guide</button>`)
+          : last ? raw(`<button data-g="finish">Close guide</button>`)
           : t.playing ? raw(`<button data-g="pause">Pause</button>`) : raw(`<button data-g="play">Play</button>`)}
         ${t.i > 0 ? raw(`<button class="secondary" data-g="back" ${guideBusy ? "disabled" : ""}>Back</button>`) : ""}
         ${!last && here && !note ? raw(`<button class="secondary" data-g="next" ${guideBusy ? "disabled" : ""}>Next</button>`) : ""}
       </p>
-      <p class="guide-links"><button class="link" data-g="hide">Hide the guide</button>
-        ${last ? "" : raw(`<button class="link" data-g="leave">Close the guide</button>`)}</p>
+      <p class="guide-links"><button class="link" data-g="hide">Hide guide</button>
+        ${last ? "" : raw(`<button class="link" data-g="leave">Close guide</button>`)}</p>
     </div>`;
   guideWire(held);
 }
@@ -733,7 +660,7 @@ function guideTick(seconds) {
     guideClock.left -= seconds;
     if (guideClock.left <= 0) { guideClock.key = null; return guideAdvance(); }
   }
-  if (line && !line.textContent.includes("stopped")) line.textContent = clockLine(t);
+  if (line && !line.textContent.includes("Stopped")) line.textContent = clockLine(t);
   // On a short screen the text is longer than the column. Bring the rest into view as the time passes, so the
   // reader doesn't have to scroll. A reader who has scrolled the text is left alone.
   const text = document.querySelector(".guide-text");
@@ -795,24 +722,20 @@ document.addEventListener("DOMContentLoaded", guideBoot);
 
 async function decisionsPage() {
   const stepFor = key => GUIDE.findIndex(s => s.why === key);
-  const { look, identity, ...rest } = DECISIONS;
+  const { look, ...rest } = DECISIONS;
   app.innerHTML = h`
     <h1>What we decided and why</h1>
-    <p class="lead">This site is a working model. It tests whether a business owner can deal with the state, the tax
-      department and local government in one place. Each agency keeps its own system, records and decisions. This
-      page lists the decisions behind the design, the alternative to each one and what each one costs.</p>
+    <p class="lead">This site tests whether a business owner can deal with the state, the tax department and local
+      government in one place. Each agency keeps its own system.</p>
     <p><a class="button" href="#/guide">Start the guided demo</a></p>
 
     <div class="measure">
     <h2>${look.q}</h2>
     ${look.a.map(p => h`<p>${p}</p>`)}
-    <p>The agency screens under <a href="#/agencies">Agencies</a> show this. The county's screen lists records in the
-      fixed layout of an old system, because a county is likely to have a system like that.</p>
 
     <h2>What rule does the design follow?</h2>
-    <p>Each agency keeps its own records and makes its own decisions. The exchange carries requests between
-      agencies. The portal collects information once and shows the answers together. It holds none of the agencies'
-      records and decides nothing for them.</p>
+    <p>Each agency keeps its own records and makes its own decisions. The exchange carries requests between them.
+      The portal holds no agency records and decides nothing.</p>
 
     ${Object.entries(rest).map(([key, d]) => h`
       <h2>${d.q}</h2>
@@ -820,33 +743,31 @@ async function decisionsPage() {
       <p><button class="link" data-step="${stepFor(key)}">See this in the guided demo</button></p>`)}
 
     <h2>Which parts of the demo are real?</h2>
-    <p>These parts work as they would in a real state:</p>
     <ul>
       <li>Each agency is a separate service with its own database.</li>
       <li>Every request to an agency crosses the exchange.</li>
       <li>Each agency checks permission before it acts.</li>
-      <li>The portal uses the same public filing connection as outside software.</li>
     </ul>
-    <p>These parts are stand-ins:</p>
+
+    <h2>Which parts are stand-ins?</h2>
     <ul>
       <li>Sign-in doesn't check who you are.</li>
-      <li>Absaroka, its 105 counties and its businesses, about 6,000 of them, are invented.</li>
-      <li>The demo's date is fixed, so the same filings are always due.</li>
-      <li>The hosted copy routes messages through a small substitute for X-Road. The same services also run on
-        X-Road itself.</li>
+      <li>The state, its businesses and its people are invented.</li>
+      <li>The date is fixed, so the same filings are always due.</li>
+      <li>The hosted copy uses a substitute for X-Road. The same services also run on X-Road itself.</li>
     </ul>
 
     <h2>What does the demo leave out?</h2>
     <ul>
-      <li>proving who someone is when they sign in</li>
-      <li>taking payment (the demo works out and shows fees but collects nothing)</li>
+      <li>proving who someone is</li>
+      <li>taking payment</li>
       <li>connecting to other states</li>
-      <li>a general system for permissions beyond business filings</li>
-      <li>monitoring and operations</li>
+      <li>permissions beyond business filings</li>
+      <li>monitoring</li>
     </ul>
-    <p>For more detail, read the <a href="/briefing">technical briefing</a>, the
+    <p>Read more in the <a href="/briefing">technical briefing</a>, the
       <a href="https://github.com/quarterback/project-seven/blob/main/docs/architecture.md">architecture notes</a> or the
-      <a href="/docs">reference for software developers</a>.</p>
+      <a href="/docs">developer reference</a>.</p>
     </div>`;
   app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => guideGo(parseInt(b.dataset.step, 10)));
 }

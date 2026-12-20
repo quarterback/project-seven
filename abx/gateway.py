@@ -912,7 +912,28 @@ def demo_decide(key: str, review_id: str, decision: str):
 # --- Portal ---------------------------------------------------------------------------------
 
 PORTAL = ROOT / "portal"
-app.mount("/static", StaticFiles(directory=PORTAL), name="static")
+
+
+class FreshStatic(StaticFiles):
+    """Static files a browser must check before reusing, so a deploy never leaves an old stylesheet on a new page."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+def portal_version():
+    """Changes whenever a portal file changes. The page adds it to each stylesheet and script address."""
+    import hashlib
+    digest = hashlib.sha256()
+    for f in sorted(PORTAL.glob("*.*")):
+        if f.suffix in (".css", ".js", ".html"):
+            digest.update(f.read_bytes())
+    return digest.hexdigest()[:10]
+
+
+app.mount("/static", FreshStatic(directory=PORTAL), name="static")
 
 
 
@@ -958,7 +979,11 @@ def index(request: Request):
     host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
     proto = request.headers.get("x-forwarded-proto") or request.url.scheme
     html = (PORTAL / "index.html").read_text().replace("{{ORIGIN}}", f"{proto.split(',')[0].strip()}://{host}")
-    return HTMLResponse(html)
+    # A browser that visited before a deploy may hold old copies of these files. A new address makes it fetch them.
+    version = portal_version()
+    for name in ("tokens.css", "app.css", "app.js", "guide.js", "service-demos.js"):
+        html = html.replace(f'"/static/{name}"', f'"/static/{name}?v={version}"')
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/sw.js", include_in_schema=False)
