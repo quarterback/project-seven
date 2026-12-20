@@ -915,6 +915,34 @@ PORTAL = ROOT / "portal"
 app.mount("/static", StaticFiles(directory=PORTAL), name="static")
 
 
+
+# Keep the short scenario separate from the shared, state-changing portal tour.
+app.mount("/demo", StaticFiles(directory=PORTAL / "demo", html=True), name="demo")
+
+
+@app.get("/briefing", include_in_schema=False)
+def briefing():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/demo/briefing.html")
+
+
+@app.get("/llms.txt", include_in_schema=False)
+def agent_index():
+    from fastapi.responses import PlainTextResponse
+    index_text = (PORTAL / "demo" / "llms.txt").read_text().replace("](./", "](/demo/")
+    return PlainTextResponse(index_text)
+
+
+@app.get("/architecture.json", include_in_schema=False)
+def architecture():
+    return FileResponse(PORTAL / "demo" / "architecture.json", media_type="application/json")
+
+
+@app.get("/briefing.md", include_in_schema=False)
+def technical_brief():
+    return FileResponse(PORTAL / "demo" / "briefing.md", media_type="text/markdown")
+
+
 @app.get("/", include_in_schema=False)
 def index(request: Request):
     # Link previews need absolute URLs for the card image, so fill in the address this page was reached at.
