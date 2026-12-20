@@ -1,0 +1,13 @@
+# Absaroka Business Exchange
+
+> This prototype uses fictional data to demonstrate how separate public offices process a common filing.
+
+## Resources for a read-only briefing
+
+- [Engineering brief](./briefing.md) explains the domain model, segregation limits, authority checks and failure cases.
+- [Architecture](./architecture.json) describes message contents, record ownership and implementation references.
+- [API specification](https://project-seven.fly.dev/openapi.json) documents the portal gateway.
+- [Interactive guide](./index.html) simulates three locations in a browser.
+- [Portal tour](https://project-seven.fly.dev/#/tour) uses a shared test system and can create synthetic records.
+
+A useful briefing explains which decisions remain local, where data is copied and what a pilot would need to verify. The documentation is sufficient for a read-only review. The tour and administrative operations change shared test data.
