@@ -79,13 +79,16 @@ fresh data when its disk is empty.
 Everyone who opens it sees the same data and can sign in as any demonstration person, so it suits
 showing the design to a few people.
 
-**The site opens with a guided demo that plays by itself.** Send people the bare address. A column beside
-the real portal takes them through it in about 6 minutes without a click: one application to three
+**The site opens with a guided demo that plays by itself.** Send people the bare address. A small card sits
+beside the part of the real portal it explains, with the rest of the page dimmed, and takes them through it
+in about 6 minutes without a click: one application to three
 agencies, the messages on the exchange, a city's review, renewals, a bookkeeper, an AI assistant, a county
 on an old system and a city that hasn't joined. Each step says what's on screen and answers the question a
 reader would ask about it, such as why the site looks plain or who checks a filer's permission. Each step
-stays up long enough to read, then the guide signs in, fills in the form or sends the filing itself. The
-reader can pause it, go back or skip ahead, and it waits while they use the portal. Nothing in it is mocked;
+stays up long enough to read, then the guide signs in, fills in the form or sends the filing itself. A thin
+bar on the card shows the time left. The reader can pause it, go back or skip ahead, Esc tucks it into a
+small "Resume demo" pill, and it waits while they use the portal. On a phone the card is a caption fixed to
+the bottom of the screen. Nothing in it is mocked;
 it drives the same pages and filing API as any visitor.
 
 The guide is also offered after any sign-in, and `/#/guide` opens it from anywhere (`/demo/` and `/#/tour`,

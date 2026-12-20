@@ -1,4 +1,7 @@
-// Guided demo. A column beside the real portal that plays through it by itself and explains each design decision.
+// Guided demo. A small card that sits beside the part of the real portal it explains, with the rest of the page
+// dimmed, and plays through the portal by itself. The display follows what interactive product demos do: an anchored
+// card of about 340px, a spotlight on the target, a thin bar for the time left, "3 of 17", and a corner pill to
+// come back to it. On a phone the card is a caption fixed to the bottom of the screen.
 // It opens at the bare site address and is offered after any sign-in. The reader never has to click to move on:
 // each step stays up long enough to read, then the guide does the next thing itself. Nothing here is mocked. Every
 // step drives the same pages and the same filing API a visitor would use. Uses app.js's globals: state, api,
@@ -166,7 +169,7 @@ function rowWith(selector, text) {
 
 const GUIDE = [
   {
-    title: "What is this site?", why: "look",
+    title: "What is this site?", why: "look", centred: true,
     hash: () => "#/",
     target: () => null,
     see: () => h`<p>It is a working model of a state business portal. Owners use one site, and each agency keeps its own
@@ -335,6 +338,7 @@ const GUIDE = [
 // --- The panel ------------------------------------------------------------------------------
 
 let guideBusy = false;
+let guideSeeking = false;    // a new page is still drawing the part the card will point at
 let guideOffer = null;       // a person who just signed in outside the guide, to offer it to
 const guideClock = { key: null, left: 0, total: 0, held: false };   // the step being timed, its seconds left and in all, and whether the reader has scrolled
 
@@ -350,8 +354,8 @@ function guidePanel() {
 function guideClear() {
   document.querySelectorAll(".guide-target").forEach(e => e.classList.remove("guide-target"));
 }
-function guideWide() { return window.matchMedia("(min-width: 1100px)").matches; }
-// How much of the window's height the page has to itself: all of it beside the guide, the part above it on a phone.
+function guideWide() { return window.matchMedia("(min-width: 720px)").matches; }
+// How much of the window's height the page has to itself: all of it when the card floats, the part above it on a phone.
 function guideRoom() {
   const el = document.querySelector(".guide");
   return guideWide() || !el ? window.innerHeight : el.getBoundingClientRect().top;
@@ -359,6 +363,56 @@ function guideRoom() {
 function guideHere(t) {
   const want = GUIDE[t.i].hash(t);
   return location.hash === want || (want === "#/" && !location.hash);
+}
+function guideCalm() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+// The spotlight: a frame on the target whose shadow dims everything else. It takes no clicks, so the page still works.
+function guideSpot() {
+  let el = document.getElementById("guide-spot");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "guide-spot"; el.hidden = true; el.setAttribute("aria-hidden", "true");
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+// Puts the card beside its target without covering it: to the right, the left, below or above, whichever fits.
+// With no room on any side it goes to the bottom corner. A step with nothing to point at is centred if it opens
+// the guide and sits in the corner otherwise. On a phone the card is fixed to the bottom, so only the frame moves.
+function guidePlace() {
+  const spot = guideSpot(), card = document.querySelector("#guide.guide"), t = guideState();
+  if (!card || !t || t.hidden) { spot.hidden = true; return; }
+  const here = guideHere(t), el = here && !guideBusy ? document.querySelector(".guide-target") : null;
+  const centred = here && !el && !guideSeeking && !!GUIDE[t.i].centred;
+  let r = null;
+  if (el) {
+    const b = el.getBoundingClientRect(), pad = el.tagName === "TR" ? 0 : 8;
+    r = { left: b.left - pad, top: b.top - pad, right: b.right + pad, bottom: b.bottom + pad };
+    Object.assign(spot.style, { left: r.left + "px", top: r.top + "px", width: r.right - r.left + "px", height: r.bottom - r.top + "px" });
+  } else if (centred) {
+    Object.assign(spot.style, { left: "50%", top: "50%", width: "0", height: "0" });
+  }
+  spot.hidden = !(el || centred);
+  spot.classList.toggle("bare", !el);
+  if (!guideWide()) { card.style.left = card.style.top = ""; return; }
+  if ((guideBusy || guideSeeking) && card.style.left) return;  // stay put until the next page shows its target
+  const cw = card.offsetWidth, ch = card.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, gap = 16, edge = 16;
+  const x = v => Math.min(Math.max(edge, v), vw - cw - edge), y = v => Math.min(Math.max(edge, v), vh - ch - edge);
+  let at = { left: vw - cw - edge, top: vh - ch - edge };
+  if (centred) at = { left: (vw - cw) / 2, top: Math.max(edge, (vh - ch) / 2) };
+  else if (r) {
+    const sides = [
+      r.right + gap + cw <= vw - edge && { left: r.right + gap, top: y(r.top) },
+      r.left - gap - cw >= edge && { left: r.left - gap - cw, top: y(r.top) },
+      r.bottom + gap + ch <= vh - edge && { left: x(r.left), top: r.bottom + gap },
+      r.top - gap - ch >= edge && { left: x(r.left), top: r.top - gap - ch },
+    ].filter(Boolean);
+    // No side has room, so the card has to overlap. Under the target's left edge it covers the least: page text
+    // starts on the left, but what a row adds below its first line is mostly on the right.
+    at = sides.length ? sides[0] : { left: x(r.left), top: vh - ch - edge };
+  }
+  card.style.left = Math.round(at.left) + "px"; card.style.top = Math.round(at.top) + "px";
 }
 
 function whyBlock(key) {
@@ -374,13 +428,18 @@ function guideSeconds() {
 }
 
 function clockLine(t) {
-  const n = `Step ${t.i + 1} of ${GUIDE.length}.`;
-  if (guideBusy) return `${n} Working…`;
-  if (!guideHere(t)) return `${n} Waiting while you use the portal.`;
-  if (t.i === GUIDE.length - 1) return n;
-  if (!t.playing) return `${n} Paused.`;
-  const s = Math.max(1, Math.ceil(guideClock.left));
-  return `${n} Next step in ${s} second${s === 1 ? "" : "s"}.`;
+  const n = `${t.i + 1} of ${GUIDE.length}`;
+  if (guideBusy) return `${n} · Working…`;
+  if (!guideHere(t)) return `${n} · Waiting while you use the portal`;
+  if (t.i === GUIDE.length - 1 || t.playing) return n;
+  return `${n} · Paused`;
+}
+// The thin bar across the top of the card: how much of this step's time has gone.
+function guideFill(t) {
+  const bar = document.getElementById("guide-fill");
+  if (!bar) return;
+  const on = guideClock.key && guideClock.total && guideHere(t) && t.i < GUIDE.length - 1;
+  bar.style.width = on ? Math.min(100, 100 * (1 - guideClock.left / guideClock.total)) + "%" : "0";
 }
 
 function guideRender(note) {
@@ -390,8 +449,9 @@ function guideRender(note) {
     ? document.activeElement.dataset.g : null;          // the panel is redrawn, so put keyboard focus back where it was
   if (!t) {
     const el = document.getElementById("guide");
+    guideSpot().hidden = true;
     if (!guideOffer) { if (el) el.remove(); return; }
-    guidePanel().className = "guide-offer";
+    guidePanel().className = "guide-offer"; guidePanel().removeAttribute("role"); guidePanel().style.left = guidePanel().style.top = "";
     guidePanel().innerHTML = h`
       <h2>Do you want the guided demo?</h2>
       <p>It plays by itself in about ${GUIDE_MINUTES} minutes.</p>
@@ -402,38 +462,46 @@ function guideRender(note) {
   const s = GUIDE[t.i], last = t.i === GUIDE.length - 1;
   if (t.hidden) {
     guidePanel().className = "guide-tab";
-    guidePanel().innerHTML = h`<button data-g="show">Show guide (step ${t.i + 1} of ${GUIDE.length})</button>`;
+    guidePanel().removeAttribute("role"); guidePanel().style.left = guidePanel().style.top = "";
+    guidePanel().innerHTML = h`<button data-g="show">Resume demo · ${t.i + 1} of ${GUIDE.length}</button>`;
+    guidePlace();
     return guideWire(held);
   }
   const here = guideHere(t);
-  guidePanel().className = "guide";
-  guidePanel().innerHTML = h`
+  const panel = guidePanel(), fresh = panel.className !== "guide";
+  panel.className = "guide";
+  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-labelledby", "guide-title");
+  panel.innerHTML = h`
+    <div class="guide-bar" aria-hidden="true"><i id="guide-fill"></i></div>
     <div class="guide-text">
+      <button class="link guide-hide" data-g="hide">Hide</button>
       <div id="guide-read" aria-live="polite">
-        <h2>${s.title}</h2>
+        <h2 id="guide-title">${s.title}</h2>
         ${s.see(t)}
         ${whyBlock(s.why)}
       </div>
       ${note ? raw(h`<p class="error" role="alert">${note}</p>`) : ""}
-      <details class="guide-contents"><summary>See all ${GUIDE.length} steps</summary>
-        <ol>${GUIDE.map((x, i) => raw(h`<li><button class="link" data-g="step" data-i="${i}" ${i === t.i ? raw(`aria-current="step"`) : ""}>${x.title}</button></li>`))}</ol>
-      </details>
     </div>
     <div class="guide-controls">
-      <p id="guide-clock">${note ? `Step ${t.i + 1} of ${GUIDE.length}. Stopped.` : clockLine(t)}</p>
       <p class="guide-buttons">
         ${guideBusy ? raw(`<button disabled>Working…</button>`)
           : note ? raw(`<button data-g="resume">Try again</button>`)
           : !here ? raw(h`<button data-g="resume">Go back to step ${t.i + 1}</button>`)
-          : last ? raw(`<button data-g="finish">Close guide</button>`)
+          : last ? raw(`<button data-g="finish">Close</button><button class="secondary" data-g="start">Replay</button>`)
           : t.playing ? raw(`<button data-g="pause">Pause</button>`) : raw(`<button data-g="play">Play</button>`)}
         ${t.i > 0 ? raw(`<button class="secondary" data-g="back" ${guideBusy ? "disabled" : ""}>Back</button>`) : ""}
         ${!last && here && !note ? raw(`<button class="secondary" data-g="next" ${guideBusy ? "disabled" : ""}>Next</button>`) : ""}
+        <span id="guide-clock">${note ? `${t.i + 1} of ${GUIDE.length} · Stopped` : clockLine(t)}</span>
       </p>
-      <p class="guide-links"><button class="link" data-g="hide">Hide</button>
-        ${last ? "" : raw(`<button class="link" data-g="leave">Close</button>`)}</p>
+      <details class="guide-contents"><summary>All steps</summary>
+        <ol>${GUIDE.map((x, i) => raw(h`<li><button class="link" data-g="step" data-i="${i}" ${i === t.i ? raw(`aria-current="step"`) : ""}>${x.title}</button></li>`))}</ol>
+        ${last ? "" : raw(`<p><button class="link" data-g="leave">End the guide</button></p>`)}
+      </details>
     </div>`;
+  if (fresh) panel.style.left = panel.style.top = "";
+  guideFill(t);
   guideWire(held);
+  guidePlace();
 }
 
 function guideWire(held) {
@@ -496,7 +564,7 @@ async function guideAction(what, i) {
     guideSave(null); guideClear(); return guideRender();
   }
   if (what === "pause" || what === "play") { t.playing = what === "play"; t.away = false; guideSave(t); return guideRender(); }
-  if (what === "hide") { t.hidden = true; guideSave(t); guideClear(); return guideRender(); }
+  if (what === "hide") { t.hidden = true; guideSave(t); guideClear(); guideRender(); const b = guidePanel().querySelector("button"); if (b) b.focus(); return; }
   if (what === "show") { t.hidden = false; guideSave(t); guideRender(); return guideRendered(); }
   if (what === "step") return guideGo(parseInt(i, 10));
   if (what === "back") return guideGo(t.i - 1);
@@ -541,26 +609,34 @@ async function guideRendered() {
     if (text) text.scrollTop = 0;
     guideTick(0);
   }
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = guideCalm();
+  guideSeeking = true;
   for (let tries = 0; tries < 40; tries++) {          // some pages fill in a second part after loading
     const found = s.target(t);
     const els = Array.isArray(found) ? found : found ? [found] : [];
     if (els.length) {
       els.forEach(el => el.classList.add("guide-target"));
       if (s.show) s.show(t);
+      // Bring the target near the top of the window, which leaves the most room for the card beside or under it.
       const r = els[0].getBoundingClientRect(), room = guideRoom();
-      if (r.top < 0 || r.bottom > room) els[0].scrollIntoView({ block: r.height < room - 40 ? "center" : "start", behavior: calm ? "auto" : "smooth" });
+      if (r.top < 60 || r.top > room * 0.4 || r.bottom > room) els[0].scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      guideSeeking = false;
+      guidePlace();
       return;
     }
     if (found === null && tries > 0) {
       // Nothing to outline. On a phone, move the page's own content up from under the masthead so it shows above the guide.
       if (!guideWide()) app.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      guideSeeking = false;
+      guidePlace();
       return;
     }
     await new Promise(r => setTimeout(r, 150));
     const now = guideState();
-    if (!now || now.i !== t.i || !guideHere(now)) return;
+    if (!now || now.i !== t.i || !guideHere(now)) break;
   }
+  guideSeeking = false;
+  guidePlace();
 }
 
 // --- Playing by itself ----------------------------------------------------------------------
@@ -576,17 +652,35 @@ function guideTick(seconds) {
     if (guideClock.left <= 0) { guideClock.key = null; return guideAdvance(); }
   }
   if (line && !line.textContent.includes("Stopped")) line.textContent = clockLine(t);
+  guideFill(t);
+  guidePlace();
   // On a short screen the text is longer than the column. Bring the rest into view as the time passes, so the
   // reader doesn't have to scroll. A reader who has scrolled the text is left alone.
   const text = document.querySelector(".guide-text");
   const more = text ? text.scrollHeight - text.clientHeight : 0;
   if (more > 8 && !guideClock.held && guideClock.total && t.playing) {
     const done = 1 - guideClock.left / guideClock.total;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = guideCalm();
     text.scrollTo({ top: more * Math.min(1, Math.max(0, (done - 0.3) / 0.4)), behavior: calm ? "auto" : "smooth" });
   }
 }
 setInterval(() => guideTick(1), 1000);
+
+// Keep the card and the frame on the target while the page scrolls or the window changes size.
+let guideFrame = 0;
+function guideFollow() { if (!guideFrame) guideFrame = requestAnimationFrame(() => { guideFrame = 0; guidePlace(); }); }
+window.addEventListener("scroll", guideFollow, { passive: true, capture: true });
+window.addEventListener("resize", guideFollow);
+
+// Esc tucks the guide away. With the keyboard in the card, the arrow keys move between steps.
+document.addEventListener("keydown", e => {
+  const t = guideState();
+  if (!t || t.hidden || guideBusy) return;
+  if (e.key === "Escape") return guideAction("hide");
+  if (!e.target.closest || !e.target.closest("#guide") || !guideHere(t)) return;
+  if (e.key === "ArrowRight" && t.i < GUIDE.length - 1) guideAction("next");
+  if (e.key === "ArrowLeft" && t.i > 0) guideAction("back");
+});
 
 // A reader who scrolls is still reading, so give the step more time. A reader who clicks something in the portal
 // has started exploring, so wait for them.
