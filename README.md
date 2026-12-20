@@ -80,7 +80,7 @@ Everyone who opens it sees the same data and can sign in as any demonstration pe
 showing the design to a few people.
 
 **The site opens with a guided demo that plays by itself.** Send people the bare address. A column beside
-the real portal takes them through it in about 8 minutes without a click: one application to three
+the real portal takes them through it in about 6 minutes without a click: one application to three
 agencies, the messages on the exchange, a city's review, renewals, a bookkeeper, an AI assistant, a county
 on an old system and a city that hasn't joined. Each step says what's on screen and answers the question a
 reader would ask about it, such as why the site looks plain or who checks a filer's permission. Each step
