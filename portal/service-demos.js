@@ -61,12 +61,12 @@ ${extended?h`<h3>Choose a new business name</h3>
 <h3>Show that you can file for the company</h3>
 <label for="authority">Your role in the company</label><select id="authority" name="authority"><option value="listed" ${s.authority==="listed"?"selected":""}>Officer or member listed in the state's records</option><option value="unlisted" ${s.authority==="unlisted"?"selected":""}>Officer or member not listed in the state's records</option></select>
 <p><label><input type="checkbox" name="evidence" ${s.evidence?"checked":""}> Attach a signed resolution or other proof that you can act for the company</label></p>
-<p class="small">An examiner checks this proof when the state's records don't list you. This demo doesn't upload files, so the box stands in for one.</p>`:""}
+<p class="small">An examiner checks this proof when the state's records don't list you.</p>`:""}
 <h3>File the overdue annual reports</h3>
 <p>We filled in the ${c.years.length>1?"reports":"report"} for ${and(c.years)} from the company's record. Check ${c.years.length>1?"them":"it"} before you certify.</p>
 <p><label><input type="checkbox" name="signed" required ${s.signed?"checked":""}> I certify that the reports are correct and that I can request reinstatement for this company.</label></p>
 <p><button>${s.status==="returned"?"Send your answer":extended?"Send for review":"Reinstate the business"}</button></p></form>`
-:h`<p>${s.status==="pending"?"A filing examiner will decide whether to reinstate the company.":s.status==="denied"?"The message explains why the state denied the application. This demo doesn't include appeals.":"You have nothing else to file with the state."}</p><p>${link("examiner","See the examiner's work queue")}</p>`}
+:h`<p>${s.status==="pending"?"A filing examiner will decide whether to reinstate the company.":s.status==="denied"?"The message explains why the state denied the application.":"You have nothing else to file with the state."}</p><p>${link("examiner","See the examiner's work queue")}</p>`}
 <h3>What it costs</h3>
 <table class="fit stack costs"><tbody><tr><td>Reinstatement</td><td>$100</td></tr>${c.years.map(y=>h`<tr><td>${y} annual report and late fee</td><td>$35</td></tr>`)}${extended?h`<tr><td>Review by a filing examiner</td><td>$75</td></tr>`:""}<tr><td><strong>Total</strong></td><td><strong>$${cost(c)}</strong></td></tr></tbody></table>
 <h3>What happens next</h3>
@@ -76,7 +76,7 @@ const f=document.getElementById("demo-application");if(f)f.onsubmit=e=>{
 e.preventDefault();const v=new FormData(f),name=String(v.get("name")||"").trim();
 if(extended&&(!name.toLowerCase().endsWith("llc")||name.toLowerCase().replace(/[^a-z0-9]/g,"")==="solsticemachinellc")){document.getElementById("new-name").setCustomValidity("Enter a different name that ends in LLC.");f.reportValidity();return}
 d.cases[c.id]={status:extended?"pending":"approved",agent:v.has("agent"),signed:v.has("signed"),authority:v.get("authority")||"listed",evidence:v.has("evidence"),name,note:""};
-record(d,c.owner,(s.status==="returned"?"Answered the examiner for ":"Applied to reinstate ")+c.abi+" ($"+cost(c)+", not collected)");
+record(d,c.owner,(s.status==="returned"?"Answered the examiner for ":"Applied to reinstate ")+c.abi+" ($"+cost(c)+")");
 if(!extended)record(d,"Secretary of State","Checked the reports and signer, then reinstated "+c.abi);
 else record(d,"Secretary of State","Received "+c.abi+" and sent it to a filing examiner");
 render({view});
@@ -103,7 +103,7 @@ const f=document.getElementById("demo-decision");if(f)f.onsubmit=e=>{e.preventDe
 }
 function county(d){
 const labels=["Agree to join","Publish the county's requirements","Test the connection","Turn on the service"];
-const explanations=["Halvorsen County names the county clerk as the owner of the service. The county agrees to accept applications from the state portal.","County registration covers the places outside city limits: Bison Draw, David and Solomon Station. The five cities in the county license their own businesses. The county chooses its own questions and its $45 fee.","The exchange checks access rights, sends a test registration to the county's system and checks the receipt that comes back. This demo doesn't run a real network test.","Applicants in Bison Draw, David and Solomon Station can now find the service in the portal. The county keeps its own records and makes its own decisions."];
+const explanations=["Halvorsen County names the county clerk as the owner of the service. The county agrees to accept applications from the state portal.","County registration covers the places outside city limits: Bison Draw, David and Solomon Station. The five cities in the county license their own businesses. The county chooses its own questions and its $45 fee.","The exchange checks access rights, sends a test registration to the county's system and checks the receipt that comes back.","Applicants in Bison Draw, David and Solomon Station can now find the service in the portal. The county keeps its own records and makes its own decisions."];
 shell("county",h`<h2>Add Halvorsen County to the exchange</h2>
 <p>You're the Halvorsen County clerk. The county has 5,509 residents and keeps its business records in its own system.</p>
 <ol>${labels.map((label,i)=>h`<li style="margin-bottom:var(--spacing-m)"><strong>${label}</strong><p>${explanations[i]}</p><p class="small muted">${d.county>i?"Done":d.county===i?"Ready to start":"Waiting for the step before"}</p>${d.county===i?h`<button data-stage="${i}">${label}</button>`:""}</li>`)}</ol>
@@ -123,7 +123,7 @@ ${d.county<4?h`<p>Halvorsen County hasn't turned on its service yet, so you can'
 <p><label><input name="visits" type="checkbox" checked> Customers visit the business</label></p>
 <label for="road">Road access</label><select id="road" name="road"><option>County road</option><option>State highway</option><option>Private road</option></select>
 <p><button>Send to the county</button></p></form>`
-:h`<h3>Receipt from Halvorsen County</h3><p>Business registration, $45 a year. This demo doesn't collect it.</p><p>${d.local==="pending"?"The clerk reviews businesses that customers visit before registering them.":"The county registered your business."}</p>${d.local==="pending"?h`<p><button id="local-approve">Approve as the county clerk</button></p>`:""}`}`,d);
+:h`<h3>Receipt from Halvorsen County</h3><p>Business registration, $45 a year.</p><p>${d.local==="pending"?"The clerk reviews businesses that customers visit before registering them.":"The county registered your business."}</p>${d.local==="pending"?h`<p><button id="local-approve">Approve as the county clerk</button></p>`:""}`}`,d);
 const f=document.getElementById("local-form");if(f)f.onsubmit=e=>{e.preventDefault();const form=new FormData(f);d.local=form.has("visits")?"pending":"approved";record(d,"Business portal","Sent the business record and the county's questions to Halvorsen County");record(d,"Halvorsen County",d.local==="pending"?"Received the application for review":"Registered the business");render({view:"local"})};
 const b=document.getElementById("local-approve");if(b)b.onclick=()=>{d.local="approved";record(d,"County clerk","Approved the county registration. State status didn't change.");render({view:"local"})};
 }

@@ -138,22 +138,14 @@ function needSignIn(next) {
 async function home() {
   app.innerHTML = h`
     <h1>Register, renew or reinstate a business</h1>
-    <p class="lead">Use this service to register a business with the Absaroka Secretary of State, open tax accounts with
-      the Department of Revenue and apply for a city or county business license. You answer one set of questions and
-      each agency gets the part it needs.</p>
-    <p>You can also use it to:</p>
-    <ul class="measure">
-      <li>file the annual reports, tax returns and license renewals your business owes</li>
-      <li>reinstate a business the state has dissolved</li>
-      <li>let a bookkeeper, filing service or AI assistant file for you</li>
-    </ul>
+    <p class="lead">One application covers the state, your tax accounts and your local license.</p>
     <p class="row"><a class="button" href="#/start">Register a business</a>
       <a href="#/mine">Sign in to renew or reinstate</a></p>
 
     <section class="card measure">
       <h2>Look up a business</h2>
       <form id="s" role="search">
-        <label for="home-q" class="home-search-label">Search by business name or Absaroka Business Identifier (ABI)</label>
+        <label for="home-q" class="home-search-label">Business name or Absaroka Business Identifier (ABI)</label>
         <div class="search-big"><input id="home-q" name="q"><button>Search</button></div>
       </form>
     </section>
@@ -161,48 +153,39 @@ async function home() {
     <section class="card measure">
       <h2>What it costs</h2>
       <table class="fit stack costs">
-        <tr><td>Registering with the Secretary of State</td><td>$50 for an LLC, $75 for a corporation, $5 for a trade name</td></tr>
-        <tr><td>Department of Revenue tax accounts</td><td>Free</td></tr>
-        <tr><td>City of Kettle Butte business license</td><td>$40 to $200 a year, depending on how many people work in the city</td></tr>
-        <tr><td>Kettle Butte County business registration</td><td>$25 a year, or $10 for a home-based business</td></tr>
+        <tr><td>State registration</td><td>$50 for an LLC, $75 for a corporation, $5 for a trade name</td></tr>
+        <tr><td>Tax accounts</td><td>Free</td></tr>
+        <tr><td>City of Kettle Butte license</td><td>$40 to $200 a year, by number of employees</td></tr>
+        <tr><td>Kettle Butte County registration</td><td>$25 a year, or $10 for a home business</td></tr>
         <tr><td>Annual report</td><td>$10</td></tr>
-        <tr><td>Reinstating a dissolved business</td><td>$100, plus any overdue annual reports</td></tr>
+        <tr><td>Reinstatement</td><td>$100, plus overdue annual reports</td></tr>
       </table>
     </section>
 
     <section class="card measure">
       <h2>How long it takes</h2>
-      <p>The application has four steps. Most parts are approved as soon as you send them. Some
-        businesses need an agency to review them first, such as a health inspection for food service in Kettle Butte or a
-        road access review in the county. Your application shows each agency's decision as it arrives.</p>
+      <p>Most parts are approved at once. Some need a review first.</p>
     </section>
 
     <section class="card measure">
       <h2>What you'll need</h2>
       <ul>
-        <li>the business name and type (LLC, corporation, sole proprietor and so on)</li>
-        <li>the business address, with its ZIP+4 if you know it</li>
-        <li>the name and address of the registered agent</li>
-        <li>the names of the owners or officers</li>
-        <li>what the business does, how many people work there, and whether it sells taxable goods</li>
+        <li>business name, type and address</li>
+        <li>registered agent</li>
+        <li>owners or officers</li>
+        <li>activity and number of employees</li>
       </ul>
     </section>
 
     <section class="card measure">
       <h2>Where local licenses are included</h2>
-      <p>Every Absaroka business can register with the state and the Department of Revenue here. Local licenses are
-        included only where the city or county has joined: the City of Kettle Butte and Kettle Butte County. Anywhere else,
-        the application tells you to get the local license from the city or county directly.</p>
+      <p>The City of Kettle Butte and Kettle Butte County. Elsewhere, apply to the city or county.</p>
     </section>
 
     <section class="card measure">
       <h2>How it works</h2>
-      <p>Each agency keeps its own records and sets its own rules. When you submit an application, this portal routes each
-        agency's piece over the state data exchange and tracks each approval separately.
-        <a href="#/exchange">Inspect the messages one application sends</a>.</p>
-      <p>New to this demo? <a href="#/guide">Start the guided demo</a> to follow one application through every agency,
-        or read <a href="#/decisions">what we decided and why</a>.</p>
-      <p><a href="#/demonstrations">Try reinstating a business, examining a filing or adding a county</a>.</p>
+      <p>The portal sends each agency its part. <a href="#/exchange">See the messages</a>,
+        <a href="#/guide">watch the guided demo</a> or read <a href="#/decisions">what we decided</a>.</p>
     </section>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
 }
@@ -212,7 +195,7 @@ async function signInPage(params) {
   const d = await api("/demo/personas");
   app.innerHTML = h`
     <h1>Sign in</h1>
-    <p class="muted">This demo doesn't check who you are. Choose a person to sign in as.</p>
+    <p class="muted">Choose a person.</p>
     <div class="grid two">${d.personas.map(p => h`
       <div class="card persona">
         <h3>${p.name}</h3>
@@ -220,10 +203,7 @@ async function signInPage(params) {
         <div><button data-p="${p.person_id}">Sign in as ${p.name.split(" ")[0]}</button></div>
       </div>`)}</div>
     <h2>Software</h2>
-    <p>Bookkeepers and filing software sign in to the filing API with their own ID and secret. They can file only
-      what a business owner has allowed. AI agents sign in the same way, through the MCP server in
-      <code>agents/absaroka_mcp.py</code>, and follow the same permissions. See <code>clients/mercer_bookkeeping.py</code>
-      and the <a href="/docs">API reference</a>.</p>
+    <p>Software signs in with its own ID and secret. See the <a href="/docs">API reference</a>.</p>
     <table><tr><th>Client</th><th>client_id</th><th>Demo secret</th></tr>
       ${d.clients.map(c => h`<tr><td>${c.name}${c.kind === "agent" ? " (AI agent)" : ""}<div class="small muted">${c.description}</div></td><td><code>${c.client_id}</code></td><td><code>${c.client_secret}</code></td></tr>`)}
     </table>`;
@@ -433,7 +413,6 @@ function startNeeds(head) {
     ${r.local_not_on_exchange ? raw(h`<li><div class="spread"><strong>${r.local_not_on_exchange.authority}</strong>${badge("not_available")}</div>
       <div class="small">${r.local_not_on_exchange.message}</div></li>`) : ""}
     </ul>
-    <p class="small muted">This demo shows fees but doesn't collect payment.</p>
     <p><button class="secondary" id="back">Back</button> <button id="next">Continue</button></p>`;
   document.getElementById("back").onclick = () => { d.step = 1; saveDraft(); startPage(); };
   document.getElementById("next").onclick = () => { d.step = 3; saveDraft(); startPage(); };
@@ -576,7 +555,7 @@ async function applicationPage(params, id) {
     <p class="muted">${a.kind === "registration" ? "Business registration" : a.kind[0].toUpperCase() + a.kind.slice(1)} · <span class="mono">${a.application_id}</span> · started ${a.created_at.slice(0, 16).replace("T", " ")}</p>
     ${a.abi ? raw(h`<div class="notice ok">Absaroka Business Identifier <strong class="mono">${a.abi}</strong>. <a href="#/business/${a.abi}">View the business</a> · <a href="#/due/${a.abi}">What's due</a></div>`) : ""}
     <ul class="parts">${a.parts.map(receiptBlock)}</ul>
-    <p>Fees: ${a.fees.total} <span class="small muted">(not collected)</span></p>
+    <p>Fees: ${a.fees.total}</p>
     ${fixable ? raw(h`<div class="card"><h2>Fix and send again</h2>
       <p class="small muted">We won't send again any part that is already approved or waiting for a decision.</p>
       <form id="fix">${nameProblem ? raw(h`<label for="nn">Business name</label><input id="nn" name="legal_name" value="${a.business.legal_name}">`) : ""}
@@ -644,7 +623,7 @@ async function duePage(params, abi) {
         <label class="inline"><input type="checkbox" name="agent_ok" checked> The registered agent is still correct</label>
         <label for="ce">New contact email (optional)</label><input id="ce" name="email" type="email">
       </div>
-      <p>Total fees: <strong id="total">${d.total_fees}</strong> <span class="small muted">(not collected)</span></p>
+      <p>Total fees: <strong id="total">${d.total_fees}</strong></p>
       <p><button>File selected items</button></p>
       <div id="out"></div>
     </form>`) : raw(`<div class="notice ok">Nothing is due. Every agency on the exchange says this business is up to date.</div>`)}
@@ -704,9 +683,7 @@ async function accessPage(params, abi) {
   app.innerHTML = h`
     <p class="small"><a href="#/business/${abi}">${biz.entity.name}</a></p>
     <h1>Who can file for ${biz.entity.name}</h1>
-    <p class="lead">Owners and managers on the Secretary of State's record can always file. Bookkeepers and software can
-      file only what you allow, until the permission ends or you take it back. Each agency checks the permission
-      itself before it accepts a filing.</p>
+    <p class="lead">Owners can always file. Others can file only what you allow.</p>
     <div class="card" style="padding:0"><table>
       <tr><th>Who</th><th>May</th><th>Until</th><th></th></tr>
       ${g.grants.length ? g.grants.map(x => h`<tr>
@@ -750,8 +727,7 @@ async function exchangePage(params) {
   app.innerHTML = h`
     <h1>Under the hood</h1>
     <p class="lead">The portal is one participant on the exchange (<span class="mono">${x.instance}/GOV/SOS/PORTAL</span>).
-      It holds no agency's records. It asks each agency over the exchange, and each agency checks who is acting and
-      what they're allowed to do before it answers.</p>
+      It holds no agency's records.</p>
     <p>Exchange: <strong>${x.mode === "x-road" ? "X-Road Security Servers" : "reference router"}</strong> at <span class="mono">${x.exchange_url}</span></p>
     <form id="t">
       <label for="txn">Trace a transaction</label>
@@ -803,8 +779,7 @@ const AGENCIES = { sos: "Secretary of State", dor: "Department of Revenue", city
 async function agenciesPage(params) {
   const key = params.a || "city";
   app.innerHTML = h`<h1>Agency consoles</h1>
-    <p class="lead">Each agency's own screen for its own records. Staff reach these on the agency's network, outside the
-      exchange. Decisions made here show up in the portal.</p>
+    <p class="lead">Each agency's own screen. Decisions made here show up in the portal.</p>
     <div class="row">${Object.entries(AGENCIES).map(([k, v]) => raw(`<a class="button ${k === key ? "" : "secondary"}" href="#/agencies?a=${k}">${esc(v)}</a>`))}</div>
     <div id="agency"><p class="loading">Loading…</p></div>`;
   const d = await api(`/demo/agencies/${key}`);

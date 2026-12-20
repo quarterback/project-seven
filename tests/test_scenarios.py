@@ -306,6 +306,17 @@ def test_site_address_serves_the_real_portal_with_the_guide(env):
     assert guide.status_code == 200 and "const GUIDE = [" in guide.text and "const DECISIONS = {" in guide.text
 
 
+def test_browsers_fetch_current_files_after_a_deploy(env):
+    """A browser that kept an old stylesheet showed the new page unstyled. Each file's address carries a version
+    that changes with the files, and nothing is reused without checking."""
+    import re
+    r = site(env, "/")
+    assert r.headers["cache-control"] == "no-cache"
+    for name in ("tokens.css", "app.css", "app.js", "guide.js", "service-demos.js"):
+        assert re.search(rf'"/static/{re.escape(name)}\?v=[0-9a-f]{{10}}"', r.text), name
+    assert site(env, "/static/app.css").headers["cache-control"] == "no-cache"
+
+
 @pytest.mark.parametrize("old", ["/demo", "/demo/", "/demo/index.html"])
 def test_old_demo_address_opens_the_guided_demo(env, old):
     r = site(env, old)
