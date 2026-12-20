@@ -1,8 +1,8 @@
 // Service worker: makes the portal installable and keeps its shell available offline.
 // Pages and static files: network first, falling back to the last copy. The API is never cached:
 // filings and statuses must always come from the agencies.
-const CACHE = "abx-shell-v1";
-const SHELL = ["/", "/static/tokens.css", "/static/app.css", "/static/app.js", "/static/tour.js",
+const CACHE = "abx-shell-v2";
+const SHELL = ["/", "/static/tokens.css", "/static/app.css", "/static/app.js", "/static/guide.js", "/static/service-demos.js",
                "/static/favicon.svg", "/static/icon-192.png", "/static/manifest.webmanifest"];
 
 self.addEventListener("install", event => {

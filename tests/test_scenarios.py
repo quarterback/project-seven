@@ -288,3 +288,31 @@ def test_exchange_enforces_access_rights():
         county.get("GOV/DOR/TAX/tax", "/capabilities")
     # The router returns the fault exactly as X-Road 7.8 does.
     assert e.value.status == 500 and e.value.body["type"] == "server.serverproxy.access_denied"
+
+
+# --- The portal's front door -----------------------------------------------------------------
+
+def site(c, path):
+    return httpx.get(str(c.base_url).replace("/api/v1", "").rstrip("/") + path, follow_redirects=False, timeout=30)
+
+
+def test_site_address_serves_the_real_portal_with_the_guide(env):
+    """The bare address is the portal itself. It must not send visitors to a separate demonstration page."""
+    r = site(env, "/")
+    assert r.status_code == 200
+    assert 'id="app"' in r.text and "/static/guide.js" in r.text
+    assert "location.replace" not in r.text
+    guide = site(env, "/static/guide.js")
+    assert guide.status_code == 200 and "const GUIDE = [" in guide.text and "const DECISIONS = {" in guide.text
+
+
+@pytest.mark.parametrize("old", ["/demo", "/demo/", "/demo/index.html"])
+def test_old_demo_address_opens_the_guided_demo(env, old):
+    r = site(env, old)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/#/guide"
+
+
+@pytest.mark.parametrize("path", ["/demo/briefing.html", "/demo/briefing.md", "/demo/architecture.json", "/llms.txt", "/architecture.json"])
+def test_briefing_resources_still_served(env, path):
+    r = site(env, path)
+    assert r.status_code == 200 and "index.html" not in r.text and "#/tour" not in r.text

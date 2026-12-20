@@ -132,6 +132,7 @@ dl.facts dd { margin: 0; }
 
 .trace { font-size: var(--fontsize-body-s); }
 .trace td { padding: var(--spacing-2-xs) var(--spacing-xs); }
+.trace td.mono { white-space: normal; }
 .trace .kind { font-weight: 700; }
 .lane { display: inline-block; min-width: 6.5rem; }
 pre.json { background: var(--color-black); color: var(--color-light-yellow); padding: var(--spacing-s); border-radius: var(--radius); overflow: auto; font-size: .82rem; max-height: 22rem; }
@@ -140,21 +141,58 @@ details summary { cursor: pointer; color: var(--link); font-weight: 500; }
 .loading { color: var(--muted); }
 .error { color: var(--color-error); }
 
-/* Guided tour */
-.tour { position: fixed; right: var(--spacing-m); bottom: var(--spacing-m); width: min(420px, calc(100vw - 2 * var(--spacing-m)));
-  max-height: calc(100vh - 2 * var(--spacing-m)); overflow: auto; background: var(--color-white); color: var(--ink);
-  border: var(--border-width) solid var(--color-black); border-top: 8px solid var(--color-tomato); box-shadow: var(--box-shadow-l);
-  padding: var(--spacing-m); z-index: 50; }
-.tour h2 { margin: var(--spacing-3-xs) 0 var(--spacing-xs); font-size: var(--fontsize-heading-s); }
-.tour-count { font-size: var(--fontsize-body-s); color: var(--muted); font-weight: 500; }
-.tour-body p, .tour-body ul { margin: 0 0 var(--spacing-xs); }
-.tour-body ul { padding-left: var(--spacing-m); }
-.tour-actions { display: flex; gap: var(--spacing-xs); align-items: center; flex-wrap: wrap; margin-top: var(--spacing-s); }
-.tour-actions button:not(.link) { min-height: 48px; }
-.tour-target { outline: 4px solid var(--color-tomato) !important; outline-offset: 4px; scroll-margin: 120px; }
-body.touring main.wrap { padding-bottom: 22rem; }
-@media (max-width: 720px) {
-  .tour { right: 0; bottom: 0; width: 100%; max-height: 48vh; border-left: 0; border-right: 0; border-bottom: 0; }
+/* Demonstration bar: says what this site is on every page, and links back to the guide. */
+.demo-bar { background: var(--color-black-90); color: var(--color-white); font-size: var(--fontsize-body-s); }
+.demo-bar-row { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-2-xs) var(--spacing-m);
+  flex-wrap: wrap; padding-top: var(--spacing-2-xs); padding-bottom: var(--spacing-2-xs); }
+.demo-bar-links { display: flex; gap: var(--spacing-m); flex-wrap: wrap; }
+.demo-bar a { color: var(--color-light-yellow); font-weight: 500; }
+.demo-bar a:hover { color: var(--color-white); }
+
+/* Guided demo. A grey column beside the portal on wide screens, a sheet under it on narrow ones. Its ground is the
+   only thing that sets it apart: no rules, no boxes, no labels above headings. The text scrolls; the clock and the
+   Pause button stay in view. */
+:root { --guide-width: 460px; }
+.guide { position: fixed; z-index: 50; background: var(--color-black-5); color: var(--ink); display: flex; flex-direction: column;
+  left: 0; right: 0; bottom: 0; max-height: 58vh; box-shadow: var(--box-shadow-l); }
+.guide-text { overflow: auto; flex: 1; padding: var(--spacing-m) var(--spacing-m) var(--spacing-s); font-size: .9375rem; line-height: 1.5; }
+.guide h2 { margin: 0 0 var(--spacing-xs); font-size: var(--fontsize-heading-s); }
+.guide h3 { margin: var(--spacing-m) 0 var(--spacing-2-xs); font-size: var(--fontsize-body-l); }
+.guide-text p, .guide-text ul { margin: 0 0 var(--spacing-xs); }
+.guide-text ul, .guide-text ol { padding-left: var(--spacing-m); }
+.guide-contents { margin-top: var(--spacing-l); }
+.guide-contents summary { color: var(--color-black); }
+.guide-contents ol { margin: var(--spacing-2-xs) 0 0; padding-left: var(--spacing-l); }
+.guide-contents li { padding: var(--spacing-4-xs) 0; }
+.guide-contents button { text-align: left; color: var(--color-black); }
+.guide-contents button[aria-current] { font-weight: 700; text-decoration: none; }
+.guide-controls { flex: none; padding: var(--spacing-xs) var(--spacing-m) var(--spacing-s); background: var(--color-black-10); }
+.guide-controls p { margin: 0; }
+#guide-clock { font-weight: 500; }
+.guide-buttons { display: flex; gap: var(--spacing-xs); align-items: center; flex-wrap: wrap; padding: var(--spacing-2-xs) 0; }
+.guide-buttons button { min-height: 44px; }
+.guide-buttons button.secondary { background: transparent; }
+.guide-links { display: flex; gap: var(--spacing-m); flex-wrap: wrap; font-size: var(--fontsize-body-s); }
+.guide-links button { color: var(--color-black); }
+.guide-target { outline: 4px solid var(--color-tomato) !important; outline-offset: 6px; scroll-margin: 120px; }
+tr.guide-target { outline-offset: -2px; }
+body.guiding main.wrap { padding-bottom: 62vh; }
+body.guiding .foot { display: none; }
+
+/* Tucked away, and the offer made after signing in outside the guide. */
+.guide-tab { position: fixed; right: var(--spacing-m); bottom: var(--spacing-m); z-index: 50; }
+.guide-tab button { box-shadow: var(--box-shadow-l); }
+.guide-offer { position: fixed; right: var(--spacing-m); bottom: var(--spacing-m); z-index: 50; width: min(400px, calc(100vw - 2 * var(--spacing-m)));
+  background: var(--color-black-5); box-shadow: var(--box-shadow-l); padding: var(--spacing-m); }
+.guide-offer h2 { margin: 0 0 var(--spacing-xs); font-size: var(--fontsize-heading-s); }
+.guide-offer p { margin: 0; }
+.guide-offer .guide-buttons { padding-bottom: 0; }
+
+@media (min-width: 1100px) {
+  .guide { left: auto; top: 0; width: var(--guide-width); max-height: none; box-shadow: none; }
+  body.guiding { padding-right: var(--guide-width); }
+  body.guiding main.wrap { padding-bottom: var(--spacing-layout-l); }
+  body.guiding .foot { display: block; }
 }
 
 /* Home */

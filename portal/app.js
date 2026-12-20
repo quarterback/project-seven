@@ -200,7 +200,8 @@ async function home() {
       <p>Each agency keeps its own records and sets its own rules. When you submit an application, this portal routes each
         agency's piece over the state data exchange and tracks each approval separately.
         <a href="#/exchange">Inspect the messages one application sends</a>.</p>
-      <p>New to this demo? <a href="#/tour">Take the 5-minute tour</a> to see what each agency receives.</p>
+      <p>New to this demo? <a href="#/guide">Start the guided demo</a> to follow one application through every agency,
+        or read <a href="#/decisions">what we decided and why</a>.</p>
       <p><a href="#/demonstrations">Try reinstating a business, examining a filing or adding a county</a>.</p>
     </section>`;
   document.getElementById("s").onsubmit = e => { e.preventDefault(); location.hash = "#/search" + qs({ q: form(e.target).q }); };
@@ -228,6 +229,7 @@ async function signInPage(params) {
     </table>`;
   app.querySelectorAll("button[data-p]").forEach(b => b.onclick = async () => {
     await signIn(b.dataset.p);
+    if (typeof guideSignedIn === "function") guideSignedIn(state.me.name);
     location.hash = params.next || "#/mine";
   });
 }
@@ -254,6 +256,7 @@ async function searchPage(params) {
       placeId = pl.results[0] ? pl.results[0].place_id : place;
     }
     const r = await api("/businesses" + qs({ q, status, place: placeId.toLowerCase().replace(/\s+/g, "-"), limit: 50 }));
+    if (!document.getElementById("results")) return;       // the visitor moved to another page while this loaded
     document.getElementById("results").innerHTML = r.results.length ? h`
       <p class="muted small">${r.total.toLocaleString()} match${r.total === 1 ? "" : "es"}${r.total > r.results.length ? `, showing ${r.results.length}` : ""}.</p>
       <div class="card" style="padding:0"><table>
@@ -262,7 +265,7 @@ async function searchPage(params) {
           <td><a href="#/business/${b.abi}">${b.name}</a></td><td class="mono">${b.abi}</td><td>${b.type_label}</td>
           <td>${b.place}<div class="small muted">${b.county}</div></td><td>${badge(b.status)}</td></tr>`)}
       </table></div>` : `<p class="empty">No business matches.</p>`;
-  } catch (e) { document.getElementById("results").innerHTML = errorBox(e); }
+  } catch (e) { if (document.getElementById("results")) document.getElementById("results").innerHTML = errorBox(e); }
 }
 
 function addr(a) { return a ? `${a.line1}, ${a.place}, ${a.state || "AB"} ${a.zip}` : ""; }
@@ -769,6 +772,9 @@ async function exchangePage(params) {
   if (params.txn) showTrace(params.txn);
 }
 
+// Long identifiers may wrap after a slash, so a wide table still fits beside the guide. They never break mid-name.
+function slashes(v) { return raw(esc(v).replace(/\//g, "/<wbr>")); }
+
 async function showTrace(txn) {
   const el = document.getElementById("trace");
   el.innerHTML = `<p class="loading">Loading…</p>`;
@@ -780,9 +786,9 @@ async function showTrace(txn) {
       <h2>${sent.length} exchange call${sent.length === 1 ? "" : "s"} for <span class="mono">${txn}</span></h2>
       <p class="small muted">${checks.length} permission check${checks.length === 1 ? "" : "s"}. Each message carries the tracking number, the business or person it's about, who is acting and, when someone files for an owner, the permission they used.</p>
       <table class="trace"><tr><th>From</th><th>To</th><th>Request</th><th>Acting</th><th>Result</th></tr>
-      ${sent.map(e => h`<tr>
-        <td class="mono">${e.client}</td><td class="mono">${e.service}</td>
-        <td class="mono">${e.method} ${e.path}<div class="muted">${e.action || ""}${e.xroad_id ? ` · X-Road-Id ${e.xroad_id.slice(0, 8)}` : ""}</div></td>
+      ${sent.map(e => h`<tr data-path="${e.path}">
+        <td class="mono">${slashes(e.client)}</td><td class="mono">${slashes(e.service)}</td>
+        <td class="mono">${e.method} ${slashes(e.path)}<div class="muted">${e.action || ""}${e.xroad_id ? ` · X-Road-Id ${e.xroad_id.slice(0, 8)}` : ""}</div></td>
         <td class="small">${e.actor || ""}${e.grant ? raw(h`<div class="muted mono">${e.grant}</div>`) : ""}</td>
         <td>${e.response && e.response.allowed === false
           ? raw(h`<span class="badge bad">Refused</span><div class="small">${e.response.reason || ""}</div>`)
@@ -821,7 +827,8 @@ async function agenciesPage(params) {
   app.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => {
     b.disabled = true;
     await api(`/demo/agencies/${key}/reviews/${b.dataset.r}/${b.dataset.d}`, { body: {} });
-    agenciesPage(params);
+    await agenciesPage(params);
+    if (typeof guideRendered === "function") guideRendered();
   });
 }
 
@@ -831,10 +838,14 @@ const ROUTES = [
   [/^\/?$/, home], [/^\/sign-in$/, signInPage], [/^\/search$/, searchPage], [/^\/business\/([\w-]+)$/, businessPage],
   [/^\/start$/, startPage], [/^\/application\/([\w-]+)$/, applicationPage], [/^\/mine$/, minePage],
   [/^\/due\/([\w-]+)$/, duePage], [/^\/access\/([\w-]+)$/, accessPage], [/^\/exchange$/, exchangePage],
-  [/^\/agencies$/, agenciesPage], [/^\/tour$/, () => tourStart()],
+  [/^\/agencies$/, agenciesPage], [/^\/decisions$/, () => decisionsPage()],
+  [/^\/(guide|tour)$/, () => guideOpen()],          // #/tour is the guide's old address
 ];
 
+let routeCount = 0;
+
 async function route() {
+  const mine = ++routeCount;               // a slow page that finishes after the visitor moved on must not report over the new one
   const [path, query] = (location.hash.slice(1) || "/").split("?");
   const params = Object.fromEntries(new URLSearchParams(query || ""));
   document.querySelectorAll(".mainnav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + path));
@@ -844,12 +855,14 @@ async function route() {
     const m = path.match(re);
     if (m) {
       try { await fn(params, ...m.slice(1)); } catch (e) {
+        if (mine !== routeCount) return;
         if (e.status === 401) { signOut(); return; }
         fail(e);
       }
+      if (mine !== routeCount) return;
       app.focus({ preventScroll: true });
       window.scrollTo(0, 0);
-      if (typeof tourRendered === "function") tourRendered();
+      if (typeof guideRendered === "function") guideRendered();
       return;
     }
   }
@@ -858,4 +871,4 @@ async function route() {
 
 window.addEventListener("hashchange", route);
 renderWho();
-document.addEventListener("DOMContentLoaded", route);   // after tour.js has loaded
+document.addEventListener("DOMContentLoaded", route);   // after guide.js has loaded

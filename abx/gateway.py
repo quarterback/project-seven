@@ -916,8 +916,17 @@ app.mount("/static", StaticFiles(directory=PORTAL), name="static")
 
 
 
-# Keep the short scenario separate from the shared, state-changing portal tour.
-app.mount("/demo", StaticFiles(directory=PORTAL / "demo", html=True), name="demo")
+# /demo used to be a separate scripted page. The guided demo now runs in the portal itself, so links to the
+# old address land there. The read-only briefing resources stay under /demo/.
+@app.get("/demo", include_in_schema=False)
+@app.get("/demo/", include_in_schema=False)
+@app.get("/demo/index.html", include_in_schema=False)
+def guided_demo():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/#/guide")
+
+
+app.mount("/demo", StaticFiles(directory=PORTAL / "demo"), name="demo")
 
 
 @app.get("/briefing", include_in_schema=False)

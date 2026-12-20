@@ -1,6 +1,6 @@
 # Service demonstrations: reinstatement and county onboarding
 
-Open `/#/demonstrations` directly, from the home page, or from the first or last step of the existing guided tour. The six steps share a browser-session case record. **Start the demonstration over** clears only that record, never the shared registry.
+Open `/#/demonstrations` directly, from the home page, or from the last step of the guided demo. The six steps share a browser-session case record. **Start the demonstration over** clears only that record, never the shared registry.
 
 ## Policy basis
 
@@ -29,13 +29,13 @@ An alternative worth considering is Oregon's waiver for businesses that demonstr
 
 ## Implementation boundaries
 
-The standalone route uses the existing portal's HTML helpers and CSS. It integrates with the existing tour through its opening and closing steps. State changes are shared across views using sessionStorage, with a visible transaction history. The local onboarding checklist and routing are a policy and operational simulation. It does not register a real X-Road member, change the service catalog or run a network test. Fees are assessed but not collected. Evidence is represented by a checkbox; no upload, electronic-signature verification or secure identity proofing occurs. The policy model treats the name collision as seeded scenario data and does not query the live registry. The reviewer can request corrections, approve or deny, but formal appeals and policy-waiver proceedings are outside scope.
+The standalone route uses the existing portal's HTML helpers and CSS. The guided demo links to it from its last step and tucks itself away while these scenarios are open. State changes are shared across views using sessionStorage, with a visible transaction history. The local onboarding checklist and routing are a policy and operational simulation. It does not register a real X-Road member, change the service catalog or run a network test. Fees are assessed but not collected. Evidence is represented by a checkbox; no upload, electronic-signature verification or secure identity proofing occurs. The policy model treats the name collision as seeded scenario data and does not query the live registry. The reviewer can request corrections, approve or deny, but formal appeals and policy-waiver proceedings are outside scope.
 
 To implement this in the live demo, add persistent dissolution events and an exact calendar anniversary calculation, policy-versioned reinstatement requirements, pending SOS case records with signed submissions and name reservations, review endpoints, and receipts that update the existing filing aggregate after a decision. Recheck authorization, name eligibility and payment before approval; avoid duplicated filings when requests are retried. County onboarding would register the member and subsystem, configure rights on the relevant security servers, validate the published capabilities and refresh discovery. The existing gateway can discover a new participating licensing service without hard-coded portal questions. Keep each decision and source record with the agency that owns it.
 
 ## Manual acceptance checks
 
-- Direct entry works and both tour entry points link to the walkthrough.
+- Direct entry works and the guided demo's last step links to the walkthrough.
 - **Start the demonstration over** clears the simulation without changing the shared demo.
 - Recent submission shows reinstated; older submission remains pending.
 - An unlisted signatory without evidence cannot be approved; returning for information and resubmitting with evidence enables approval.
