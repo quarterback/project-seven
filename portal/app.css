@@ -149,52 +149,54 @@ details summary { cursor: pointer; color: var(--link); font-weight: 500; }
 .demo-bar a { color: var(--color-light-yellow); font-weight: 500; }
 .demo-bar a:hover { color: var(--color-white); }
 
-/* Guided demo. A grey column beside the portal on wide screens, a sheet under it on narrow ones. Its ground is the
-   only thing that sets it apart: no rules, no boxes, no labels above headings. The text scrolls; the clock and the
-   Pause button stay in view. */
-:root { --guide-width: 460px; }
-.guide { position: fixed; z-index: 50; background: var(--color-black-5); color: var(--ink); display: flex; flex-direction: column;
-  left: 0; right: 0; bottom: 0; max-height: 40vh; box-shadow: var(--box-shadow-l); }
-.guide-text { overflow: auto; flex: 1; padding: var(--spacing-s) var(--spacing-m) var(--spacing-2-xs); font-size: .9375rem; line-height: 1.5; }
-.guide h2 { margin: 0 0 var(--spacing-xs); font-size: var(--fontsize-heading-s); }
-.guide h3 { margin: var(--spacing-s) 0 var(--spacing-3-xs); font-size: var(--fontsize-body-m); }
-.guide-text p, .guide-text ul { margin: 0 0 var(--spacing-xs); }
+/* Guided demo. A small card beside the part of the page it explains, with the rest of the page dimmed. On a phone
+   the card is a caption fixed to the bottom of the screen. The text scrolls if it must; the buttons stay in view. */
+.guide { position: fixed; z-index: 60; background: var(--color-white); color: var(--ink); display: flex; flex-direction: column;
+  left: 0; right: 0; bottom: 0; max-height: 44vh; box-shadow: var(--box-shadow-l); }
+.guide-bar { flex: none; height: 4px; background: var(--color-black-10); }
+.guide-bar i { display: block; height: 100%; width: 0; background: var(--color-tomato); transition: width 1s linear; }
+.guide-text { overflow: auto; flex: 1; padding: var(--spacing-s) var(--spacing-s) var(--spacing-3-xs); font-size: .9375rem; line-height: 1.5; }
+.guide-hide { float: right; margin: 0 0 var(--spacing-2-xs) var(--spacing-s); font-size: var(--fontsize-body-s); color: var(--color-black) !important; }
+.guide h2 { margin: 0 0 var(--spacing-2-xs); font-size: var(--fontsize-body-xl); line-height: var(--lineheight-m); }
+.guide h3 { margin: var(--spacing-s) 0 var(--spacing-4-xs); font-size: .9375rem; }
+.guide-text p, .guide-text ul { margin: 0 0 var(--spacing-2-xs); }
 .guide-text ul, .guide-text ol { padding-left: var(--spacing-m); }
-.guide-contents { margin-top: var(--spacing-s); }
-.guide-contents summary { color: var(--color-black); }
-.guide-contents ol { margin: var(--spacing-2-xs) 0 0; padding-left: var(--spacing-l); }
-.guide-contents li { padding: var(--spacing-4-xs) 0; }
+.guide-controls { flex: none; padding: var(--spacing-3-xs) var(--spacing-s) var(--spacing-2-xs); }
+.guide-controls p { margin: 0; }
+.guide-buttons { display: flex; gap: var(--spacing-2-xs); align-items: center; flex-wrap: wrap; padding: var(--spacing-3-xs) 0; }
+.guide-buttons button { min-height: 36px; padding: 0 var(--spacing-xs); font-size: var(--fontsize-body-s); }
+.guide-buttons button.secondary { background: transparent; }
+#guide-clock { margin-left: auto; font-size: var(--fontsize-body-s); color: var(--color-black-70); }
+.guide-contents { font-size: var(--fontsize-body-s); }
+.guide-contents summary { color: var(--color-black); font-weight: 400; }
+.guide-contents ol { margin: var(--spacing-3-xs) 0; padding-left: var(--spacing-m); max-height: 30vh; overflow: auto; }
+.guide-contents li { padding: 1px 0; }
 .guide-contents button { text-align: left; color: var(--color-black); }
 .guide-contents button[aria-current] { font-weight: 700; text-decoration: none; }
-.guide-controls { flex: none; padding: var(--spacing-2-xs) var(--spacing-m) var(--spacing-xs); background: var(--color-black-10);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--spacing-m); }
-.guide-controls #guide-clock { flex: 1 1 100%; }
-.guide-controls p { margin: 0; }
-#guide-clock { font-weight: 500; }
-.guide-buttons { display: flex; gap: var(--spacing-xs); align-items: center; flex-wrap: wrap; padding: var(--spacing-2-xs) 0; }
-.guide-buttons button { min-height: 40px; padding: 0 var(--spacing-s); }
-.guide-buttons button.secondary { background: transparent; }
-.guide-links { display: flex; gap: var(--spacing-m); flex-wrap: wrap; font-size: var(--fontsize-body-s); }
-.guide-links button { color: var(--color-black); }
-.guide-target { outline: 4px solid var(--color-tomato) !important; outline-offset: 6px; scroll-margin: 120px; }
+.guide-target { outline: 4px solid var(--color-tomato) !important; outline-offset: 6px; scroll-margin-top: 28px; }
 tr.guide-target { outline-offset: -2px; }
-body.guiding main.wrap { padding-bottom: 44vh; }
+#guide-spot { position: fixed; z-index: 55; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(0, 5, 1, .45);
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+body.guiding main.wrap { padding-bottom: 48vh; }
 body.guiding .foot { display: none; }
 
-/* Tucked away, and the offer made after signing in outside the guide. */
-.guide-tab { position: fixed; right: var(--spacing-m); bottom: var(--spacing-m); z-index: 50; }
-.guide-tab button { box-shadow: var(--box-shadow-l); }
-.guide-offer { position: fixed; right: var(--spacing-m); bottom: var(--spacing-m); z-index: 50; width: min(400px, calc(100vw - 2 * var(--spacing-m)));
-  background: var(--color-black-5); box-shadow: var(--box-shadow-l); padding: var(--spacing-m); }
-.guide-offer h2 { margin: 0 0 var(--spacing-xs); font-size: var(--fontsize-heading-s); }
+/* Tucked away: a small pill in the corner. And the offer made after signing in outside the guide. */
+.guide-tab { position: fixed; right: var(--spacing-s); bottom: var(--spacing-s); z-index: 60; }
+.guide-tab button { min-height: 40px; padding: 0 var(--spacing-s); font-size: var(--fontsize-body-s); border-radius: 20px; box-shadow: var(--box-shadow-l); }
+.guide-offer { position: fixed; right: var(--spacing-s); bottom: var(--spacing-s); z-index: 60; width: min(340px, calc(100vw - 2 * var(--spacing-s)));
+  background: var(--color-white); border: var(--border-width) solid var(--color-black); box-shadow: var(--box-shadow-l); padding: var(--spacing-s); }
+.guide-offer h2 { margin: 0 0 var(--spacing-2-xs); font-size: var(--fontsize-body-xl); }
 .guide-offer p { margin: 0; }
 .guide-offer .guide-buttons { padding-bottom: 0; }
 
-@media (min-width: 1100px) {
-  .guide { left: auto; top: 0; width: var(--guide-width); max-height: none; box-shadow: none; }
-  body.guiding { padding-right: var(--guide-width); }
+@media (min-width: 720px) {
+  .guide { right: auto; bottom: auto; width: 340px; max-height: min(70vh, 480px); border: var(--border-width) solid var(--color-black);
+    transition: left .25s ease, top .25s ease; }
   body.guiding main.wrap { padding-bottom: var(--spacing-layout-l); }
   body.guiding .foot { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide, #guide-spot, .guide-bar i { transition: none; }
 }
 
 /* Home */
