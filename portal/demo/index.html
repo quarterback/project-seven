@@ -3,49 +3,54 @@
 <title>Opening a bakery | Absaroka Business Exchange</title>
 <meta name="description" content="Follow a business filing through the state registry, revenue department and local licensing office in a fictional state.">
 <link rel="alternate" type="text/markdown" href="briefing.md"><link rel="alternate" type="application/json" href="architecture.json">
-<style>
-*{box-sizing:border-box}body{margin:0;color:#201e1b;font:17px/1.5 Arial,sans-serif}header{background:#fffbdb;border-bottom:4px solid #9e2a2b}
-nav,main,footer{width:min(1120px,92%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-nav{padding:17px 0}nav strong{font-size:21px}a{color:#852326;text-underline-offset:4px}nav a,footer a{font-size:16px}
-h1,h2,p{margin:0 0 15px}h1{font:bold clamp(33px,4.6vw,56px)/1.06 Georgia;letter-spacing:-.035em}h2{font-size:24px;line-height:1.2}
-main{padding:28px 0 12px}small,.tag{font-size:14px}.tag{font-weight:bold;letter-spacing:.09em;text-transform:uppercase;color:#852326;margin-bottom:10px}
-article{display:grid;grid-template-columns:1fr 1fr;border:1px solid #aaa49c;margin:22px 0}section,aside{padding:clamp(17px,2.5vw,32px);min-width:0}aside{background:#f4f3ef;border-left:1px solid #aaa49c}
-button,select{font:inherit;color:inherit;background:white;border:1px solid #504f4a;padding:10px 13px;max-width:100%;cursor:pointer}
-select{width:100%;margin:5px 0 16px}button:hover,summary:hover{background:#fffbdb}button.primary{background:#92272a;color:white;font-weight:bold;border:0;padding:13px 19px}button.primary:hover{background:#681519}
-:focus-visible{outline:3px solid #006abb;outline-offset:3px}
-dl{margin:0 0 16px}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #bbb;padding:9px 0}dd{margin:0;text-align:right;font-weight:bold}
-summary{cursor:pointer;font-weight:bold;padding:9px 0}details p{margin:4px 0 14px}footer{border-top:1px solid #999;padding:16px 0 30px}
-#map{margin:12px 0 18px}.root{border:1px solid #686763;background:white;padding:9px 14px}
-.node{border-left:2px solid #777;margin-left:16px;padding:12px 0 0 20px;position:relative}
-.node:before{content:"";position:absolute;left:0;top:32px;width:20px;border-top:2px solid #777}
-.node:last-child:after{content:"";background:#f4f3ef;position:absolute;left:-2px;top:34px;width:3px;bottom:0}
-.node details{padding:0 12px;background:white;border:1px solid #aaa}.node summary{font-size:16px}.node small{display:block;font-weight:normal;margin-left:18px}.node .active{border-left:5px solid #92272a;background:#fffbdb}code{overflow-wrap:anywhere;font-size:14px}
-#note{max-width:84ch}#brief{max-width:80ch}#brief h2{margin-top:24px}
-@media(max-width:760px){article{display:block}aside{border:0;border-top:1px solid #aaa}main{padding-top:18px}nav{gap:6px}body{font-size:16px}dl div{flex-wrap:wrap;gap:4px}dd{text-align:left}select{font-size:16px}.row{gap:8px}}
-</style>
-<header><nav><strong>Absaroka Business Exchange</strong><div class="row"><a href="briefing.html">Technical briefing</a><a href="https://project-seven.fly.dev/#/tour" target="_blank" rel="noopener">Open the full portal tour ↗</a></div></nav></header>
-<main>
-<div class="tag">Business services &nbsp; / &nbsp; Interactive demonstration</div>
-<h1>Opening a bakery in Absaroka</h1>
-<p id="note">Dana Whitaker wants to open a bakery. Choose a location to see which offices handle her application. This simulation uses fictional records and runs in your browser.</p>
-<article>
-<section><div class="row"><div id="step" class="tag"></div><button id="reset">Start over</button></div>
-<h2 id="heading" tabindex="-1" style="margin-top:15px"></h2>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,700,800&display=swap">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <a class="brand" href="/#/">
+      <img class="brand-mark" src="/static/favicon.svg" alt="" width="44" height="44">
+      <span><strong>Absaroka</strong> Business Exchange</span>
+    </a>
+    <div class="who"><a href="/#/sign-in">Sign in</a></div>
+  </div>
+  <div class="navbar"><div class="wrap">
+    <nav class="mainnav" aria-label="Main">
+      <a href="/#/search">Find a business</a>
+      <a href="/#/start">Start a business</a>
+      <a href="/#/mine">My businesses</a>
+      <a href="/#/exchange">Under the hood</a>
+      <a href="/#/agencies">Agencies</a>
+    </nav>
+  </div></div>
+</header>
+<main id="app" class="wrap" tabindex="-1">
+<h1>Start a business</h1>
+<p class="lead">Dana Whitaker is opening a bakery in the fictional state of Absaroka. Choose a location to see which permits she needs.</p>
+<ol class="steps" id="step"></ol>
+<div class="measure">
+<h2 id="heading" tabindex="-1"></h2>
 <label for="place">Where will the bakery operate?</label>
 <select id="place"><option>City of Kettle Butte</option><option>Kettle Butte County, outside city limits</option><option>Halvorsen</option></select>
-<div id="form" aria-live="polite"></div><div class="row"><button id="back">Back</button><button class="primary" id="next"></button></div>
-</section>
-<aside><h2>How the systems connect</h2><p id="caption"></p><div id="map"></div>
-<small>Select an office to see which fields it receives and which records it keeps.</small></aside></article>
-<details open><summary>Why does the portal look dated?</summary><p>I deliberately gave the portal a dated design to reflect the experience of using an older government website. The example shows what an agency could change behind an existing form while keeping its current software.</p></details>
-<details><summary>What happens in the full portal?</summary><p>The <a href="https://project-seven.fly.dev/#/tour">guided tour</a> signs in as a fictional owner and walks you through a filing in a shared test system. You can inspect the messages, review a city application and see an AI assistant attempt a task outside its authority. The portal collects no payments. Use only the supplied fictional data.</p></details>
+
+<div id="form" aria-live="polite"></div>
+<div class="row"><button id="next"></button><button id="back" class="secondary">Back</button><button class="link" id="reset">Start over</button></div>
+<section class="card"><h2>How the filing works</h2>
+<p id="caption"></p><div id="map"></div></section>
+<section class="card"><h2>Other examples</h2>
 <details><summary>What can an AI assistant file for a business?</summary>
 <p>In a separate example, Holm Prairie Books authorizes Kestrel Assistant to file an annual report and renew a city license. Choose a request to see how the authority register treats it.</p>
 <label for="action">Which request should the assistant make?</label>
 <select id="action"><option>File a tax return</option><option>File an annual report</option><option>Renew a city license</option></select>
 <label><input id="revoked" type="checkbox"> The owner has revoked the grant.</label>
 <p id="decision" role="status"></p></details>
-<div id="brief"><h2>Technical briefing</h2><p>Each office defines what a business record means for its own work. The same bakery can have an active state registration and a pending city license. The filing service uses a common identifier to assemble the owner’s view.</p>
-<p>Read the <a href="briefing.html">full engineering brief</a>. AI assistants can use the <a href="briefing.md">engineering brief in Markdown</a> or inspect the <a href="architecture.json">data flows in JSON</a>. The <a href="llms.txt">resource index</a> lists the source material for an automated briefing.</p></div>
-</main><footer><a href="https://project-seven.fly.dev/#/demonstrations">Explore reinstatement and county participation</a><a href="https://project-seven.fly.dev/docs">Read the filing API documentation</a></footer>
-<script src="demo.js"></script></html>
+
+<p><a href="/#/tour">Take the five-minute portal tour</a> to follow a filing through the test system. This shorter example runs in your browser.</p>
+<p><a href="/#/demonstrations">Try reinstating a business or adding a county.</a></p>
+</section></div></main><footer class="foot"><div class="wrap">
+<p>I modeled this demonstration on older state websites so you can see how the filing service could work with an existing form.</p>
+<a href="briefing.html">Technical briefing</a> · <a href="briefing.md">Markdown</a> · <a href="architecture.json">Architecture JSON</a> · <a href="llms.txt">Agent resources</a>
+</div></footer><script src="demo.js"></script></body></html>
