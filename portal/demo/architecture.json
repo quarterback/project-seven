@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "scope": "The browser guide simulates the portal. Only the linked portal tour uses the shared test services.",
+  "api": "https://project-seven.fly.dev/openapi.json",
+  "deployment": {
+    "hosted": "reference router, single Python process, separate SQLite files",
+    "alternative": "X-Road 7",
+    "security_limit": "The hosted process can access multiple service files."
+  },
+  "keys": {
+    "abi": "business",
+    "application_id": "workflow",
+    "correlation": "message trace",
+    "actor": "caller",
+    "principal": "party represented",
+    "grant": "delegated authority"
+  },
+  "gateway": {
+    "source": "abx/gateway.py",
+    "retains": [
+      "body",
+      "parts",
+      "status",
+      "actor",
+      "principal",
+      "correlation",
+      "abi",
+      "application_id",
+      "created_at",
+      "updated_at"
+    ],
+    "entry": "POST /api/v1/applications",
+    "submit": "POST /api/v1/applications/{app_id}/submit",
+    "read": "GET /api/v1/applications/{app_id}",
+    "trace": "GET /api/v1/transactions/{correlation}",
+    "trace_copies": [
+      "request",
+      "response"
+    ],
+    "logic": [
+      "plan_parts",
+      "submit_application",
+      "refresh_pending",
+      "overall"
+    ]
+  },
+  "authority": {
+    "source": "abx/services/authority.py",
+    "function": "decide",
+    "records": [
+      "grants",
+      "checks"
+    ],
+    "inputs": [
+      "principal",
+      "actor",
+      "action",
+      "grant_id"
+    ],
+    "service": "GOV/SOS/AUTHORITY/grants"
+  },
+  "steps": [
+    {
+      "action": "business.form",
+      "service": "GOV/SOS/REGISTRY/registry",
+      "path": "/formations",
+      "payload": "business",
+      "source": "abx/services/sos.py",
+      "records": [
+        "entities",
+        "governors",
+        "annual_reports",
+        "filings"
+      ],
+      "provides": "receipt.record.abi"
+    },
+    {
+      "action": "tax.register",
+      "service": "GOV/DOR/TAX/tax",
+      "path": "/registrations",
+      "requires": "abi",
+      "principal": "business:{abi}",
+      "payload": [
+        "abi",
+        "activity",
+        "answers.sells_taxable",
+        "answers.has_employees"
+      ],
+      "derivation": "answers.has_employees = business.employees > 0",
+      "source": "abx/services/dor.py",
+      "records": [
+        "accounts",
+        "returns"
+      ]
+    },
+    {
+      "action": "license.apply",
+      "requires": "abi",
+      "principal": "business:{abi}",
+      "path": "/applications",
+      "payload": [
+        "abi",
+        "business",
+        "fields"
+      ],
+      "selection": "place coverage",
+      "alternatives": [
+        {
+          "service": "LOC/KETTLE-BUTTE/LICENSING/licensing",
+          "source": "abx/services/city.py",
+          "review": "health inspection for food service"
+        },
+        {
+          "service": "LOC/KETTLE-BUTTE-COUNTY/LICENSING/licensing",
+          "source": "abx/services/county.py",
+          "adapter": "abx/services/county_legacy.py",
+          "review": "road access for nonresidential sites with daily traffic"
+        },
+        {
+          "service": null,
+          "status": "not_available",
+          "excluded_from_overall": true
+        }
+      ]
+    }
+  ],
+  "status_precedence": [
+    "action_required",
+    "prepared",
+    "pending",
+    "complete"
+  ],
+  "limits": [
+    "No real identity proofing or payment collection occurs.",
+    "A complete workflow can exclude local requirements.",
+    "Session preparation alone does not prove owner consent."
+  ]
+}
