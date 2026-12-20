@@ -1,33 +1,38 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engineering brief | Absaroka Business Exchange</title>
+<title>Technical briefing | Absaroka Business Exchange</title>
 <meta name="description" content="Follow a business filing through the state registry, revenue department and local licensing office in a fictional state.">
 <link rel="alternate" type="text/markdown" href="briefing.md"><link rel="alternate" type="application/json" href="architecture.json">
-<style>
-*{box-sizing:border-box}body{margin:0;color:#201e1b;font:17px/1.5 Arial,sans-serif}header{background:#fffbdb;border-bottom:4px solid #9e2a2b}
-nav,main,footer{width:min(1120px,92%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-nav{padding:17px 0}nav strong{font-size:21px}a{color:#852326;text-underline-offset:4px}nav a,footer a{font-size:16px}
-h1,h2,p{margin:0 0 15px}h1{font:bold clamp(33px,4.6vw,56px)/1.06 Georgia;letter-spacing:-.035em}h2{font-size:24px;line-height:1.2}
-main{padding:28px 0 12px}small,.tag{font-size:14px}.tag{font-weight:bold;letter-spacing:.09em;text-transform:uppercase;color:#852326;margin-bottom:10px}
-article{display:grid;grid-template-columns:1fr 1fr;border:1px solid #aaa49c;margin:22px 0}section,aside{padding:clamp(17px,2.5vw,32px);min-width:0}aside{background:#f4f3ef;border-left:1px solid #aaa49c}
-button,select{font:inherit;color:inherit;background:white;border:1px solid #504f4a;padding:10px 13px;max-width:100%;cursor:pointer}
-select{width:100%;margin:5px 0 16px}button:hover,summary:hover{background:#fffbdb}button.primary{background:#92272a;color:white;font-weight:bold;border:0;padding:13px 19px}button.primary:hover{background:#681519}
-:focus-visible{outline:3px solid #006abb;outline-offset:3px}
-dl{margin:0 0 16px}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #bbb;padding:9px 0}dd{margin:0;text-align:right;font-weight:bold}
-summary{cursor:pointer;font-weight:bold;padding:9px 0}details p{margin:4px 0 14px}footer{border-top:1px solid #999;padding:16px 0 30px}
-#map{margin:12px 0 18px}.root{border:1px solid #686763;background:white;padding:9px 14px}
-.node{border-left:2px solid #777;margin-left:16px;padding:12px 0 0 20px;position:relative}
-.node:before{content:"";position:absolute;left:0;top:32px;width:20px;border-top:2px solid #777}
-.node:last-child:after{content:"";background:#f4f3ef;position:absolute;left:-2px;top:34px;width:3px;bottom:0}
-.node details{padding:0 12px;background:white;border:1px solid #aaa}.node summary{font-size:16px}.node small{display:block;font-weight:normal;margin-left:18px}.node .active{border-left:5px solid #92272a;background:#fffbdb}code{overflow-wrap:anywhere;font-size:14px}
-#note{max-width:84ch}#brief{max-width:80ch}#brief h2{margin-top:24px}
-@media(max-width:760px){article{display:block}aside{border:0;border-top:1px solid #aaa}main{padding-top:18px}nav{gap:6px}body{font-size:16px}dl div{flex-wrap:wrap;gap:4px}dd{text-align:left}select{font-size:16px}.row{gap:8px}}
-</style>
-<style>main{max-width:780px;overflow-wrap:anywhere}h2{margin-top:34px}td,th{padding:8px;text-align:left;border-bottom:1px solid #aaa;vertical-align:top}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px}li{margin-bottom:12px}@media print{header{display:none}h2{break-after:avoid}}</style><header><nav><a href="index.html">Return to the bakery demonstration</a><a href="briefing.md">Markdown</a><a href="architecture.json">JSON</a></nav></header><main><h1 id="how-the-absaroka-business-exchange-handles-a-filing">How the
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,700,800&display=swap">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <a class="brand" href="/#/">
+      <img class="brand-mark" src="/static/favicon.svg" alt="" width="44" height="44">
+      <span><strong>Absaroka</strong> Business Exchange</span>
+    </a>
+    <div class="who"><a href="/#/sign-in">Sign in</a></div>
+  </div>
+  <div class="navbar"><div class="wrap">
+    <nav class="mainnav" aria-label="Main">
+      <a href="/#/search">Find a business</a>
+      <a href="/#/start">Start a business</a>
+      <a href="/#/mine">My businesses</a>
+      <a href="/#/exchange">Under the hood</a>
+      <a href="/#/agencies">Agencies</a>
+    </nav>
+  </div></div>
+</header>
+<main class="wrap"><div class="measure">
+<p><a href="./">Return to the filing demonstration</a></p><h1 id="how-the-absaroka-business-exchange-handles-a-filing">How the
 Absaroka Business Exchange handles a filing</h1>
 <p>Absaroka is a fictional state. The interactive guide simulates a case
 in the browser. The <a
-href="https://project-seven.fly.dev/#/tour">portal tour</a> runs
+href="/#/tour">portal tour</a> runs
 transactions against shared synthetic records. Neither environment
 connects to Kansas. The engineering choices below describe the
 prototype. The policy and operational questions identify work a state
@@ -226,9 +231,9 @@ demonstration identities and calculates fees without collecting
 payments.</p>
 <h2 id="how-to-verify-the-implementation">How to verify the
 implementation</h2>
-<p>The <a href="https://project-seven.fly.dev/openapi.json">API
+<p>The <a href="/openapi.json">API
 specification</a> describes the gateway. The <a
-href="https://project-seven.fly.dev/docs">interactive documentation</a>
+href="/docs">interactive documentation</a>
 lists request and response models. The accompanying architecture.json
 relates operations to code and records. For a read-only briefing, use
 these documents. No sign-in, grant, filing or administrative action is
@@ -239,4 +244,7 @@ Compare decide in abx/services/authority.py with Context.with_action in
 abx/common.py. The distinction between the party represented and the
 actor explains why the same person can continue a filing after the
 registry creates a new entity.</p>
-</main></html>
+</div></main><footer class="foot"><div class="wrap">
+<p>I modeled this demonstration on older state websites so you can see how the filing service could work with an existing form.</p>
+<a href="briefing.html">Technical briefing</a> · <a href="briefing.md">Markdown</a> · <a href="architecture.json">Architecture JSON</a> · <a href="llms.txt">Agent resources</a>
+</div></footer></body></html>
