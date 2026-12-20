@@ -131,17 +131,10 @@ function render(params={}){
 const view=steps.includes(params.view)?params.view:"recent",d=read();
 if(view==="examiner")examiner(d);else if(view==="county")county(d);else if(view==="local")local(d);else applicant(view,d);
 }
-// Offer the separate walkthrough from both ends of the existing guided tour.
-for (const step of [TOUR[0], TOUR[TOUR.length - 1]]) {
-  const original = step.body;
-  step.body = t => h`${original(t)}<p><a href="#/demonstrations">Try reinstating a business or adding a county</a>.</p>`;
-}
+// The guided demo links here from its last step. These scenarios are their own walkthrough, so tuck the guide away.
 ROUTES.unshift([/^\/demonstrations$/, params => {
-  if (tourState()) {
-    tourSave(null);
-    document.querySelectorAll(".tour-target").forEach(e => e.classList.remove("tour-target"));
-    tourRender();
-  }
+  const t = guideState();
+  if (t && !t.hidden) { t.hidden = true; guideSave(t); guideClear(); guideRender(); }
   render(params);
 }]);
 })();

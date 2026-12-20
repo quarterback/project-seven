@@ -1,6 +1,6 @@
 # How the Absaroka Business Exchange handles a filing
 
-Absaroka is a fictional state. The interactive guide simulates a case in the browser. The [portal tour](https://project-seven.fly.dev/#/tour) runs transactions against shared synthetic records. Neither environment connects to Kansas. The engineering choices below describe the prototype. The policy and operational questions identify work a state would still have to do.
+Absaroka is a fictional state. The [guided demo](https://project-seven.fly.dev/#/guide) runs transactions against shared synthetic records. It doesn't connect to Kansas. The engineering choices below describe the prototype. The policy and operational questions identify work a state would still have to do.
 
 ## How the model assigns responsibility
 
@@ -60,7 +60,7 @@ The receiving service checks the principal, actor, requested action and any gran
 
 The Model Context Protocol client in agents/absaroka_mcp.py calls the filing API. prepare_filing creates a plan with submit set to false. submit_filing checks whether the session prepared the filing ID and returns a 409 error for an unknown ID. This check establishes session history. It cannot establish that an owner saw and approved the exact contents. A production design would need an approval record tied to the version the owner reviewed.
 
-In the portal tour, Kestrel Assistant has permission to handle an annual report and a city license. The authority register denies its attempt to file a tax return. The trace lets staff inspect which permission was missing.
+In the guided demo, Kestrel Assistant has permission to handle an annual report and a city license. The authority register denies its attempt to file a tax return. The trace lets staff inspect which permission was missing.
 
 ## How to assess a possible pilot
 

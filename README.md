@@ -29,6 +29,8 @@ that implements the same REST routing. On top of the exchange:
 
 - **Search** by name, ABI (Absaroka Business Identifier), location or status. One business view is
   assembled from every authority, and each part says where it came from.
+- **A guided demo and the decisions behind the design.** The site opens with a guide that plays through the
+  real portal by itself and explains each design choice as it comes up. See [Put it online](#put-it-online).
 - **The common application.** One shared record, standard transactions (`business.form`,
   `tax.register`, `license.apply`) and the local authority's own extra questions. The portal finds the
   local authority from the business's place by asking the exchange who offers licensing and what each
@@ -75,7 +77,22 @@ fresh data when its disk is empty.
   and run it with port 8000 published, for example `docker run -p 8000:8000 <image>`.
 
 Everyone who opens it sees the same data and can sign in as any demonstration person, so it suits
-showing the design to a few people. Send people to `/#/tour` for the guided walkthrough. A separate interactive walkthrough at `/#/demonstrations` covers recent and older dissolutions, state examination, expired eligibility and county onboarding. These proposed-policy scenarios are resettable and browser-local: they do not change the live exchange or shared registry. See [the reinstatement and county onboarding prototype notes](docs/service-demonstrations.md). To start over with fresh data, start a new container (on Render,
+showing the design to a few people.
+
+**The site opens with a guided demo that plays by itself.** Send people the bare address. A column beside
+the real portal takes them through it in about 13 minutes without a click: one application to three
+agencies, the messages on the exchange, a city's review, renewals, a bookkeeper, an AI assistant, a county
+on an old system and a city that hasn't joined. Each step says what's on screen and answers the question a
+reader would ask about it, such as why the site looks plain or who checks a filer's permission. Each step
+stays up long enough to read, then the guide signs in, fills in the form or sends the filing itself. The
+reader can pause it, go back or skip ahead, and it waits while they use the portal. Nothing in it is mocked;
+it drives the same pages and filing API as any visitor.
+
+The guide is also offered after any sign-in, and `/#/guide` opens it from anywhere (`/demo/` and `/#/tour`,
+its earlier addresses, lead there too). `/#/decisions` lists every decision on one page, with the
+alternative to each and what it costs. The guide and its writing rules are in `portal/guide.js`.
+
+A separate interactive walkthrough at `/#/demonstrations` covers recent and older dissolutions, state examination, expired eligibility and county onboarding. These proposed-policy scenarios are resettable and browser-local: they do not change the live exchange or shared registry. See [the reinstatement and county onboarding prototype notes](docs/service-demonstrations.md). To start over with fresh data, start a new container (on Render,
 restart or redeploy the service).
 
 ### Real X-Road (Docker)

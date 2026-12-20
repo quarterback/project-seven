@@ -3,12 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>
-// The portal uses hash routes. Keep /#/ as home and preserve links into the full tour.
-if (location.pathname === "/" && !location.hash) {
-  location.replace("/demo/" + location.search);
-}
-</script>
 <title>Absaroka Business Exchange</title>
 <meta name="description" content="A working model of a business portal for a U.S. state. One application reaches the Secretary of State, the Department of Revenue and local governments over a shared data exchange.">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -21,7 +15,7 @@ if (location.pathname === "/" && !location.hash) {
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Absaroka Business Exchange">
 <meta property="og:title" content="Absaroka Business Exchange: register, renew or reinstate a business">
-<meta property="og:description" content="A working model of a business portal for a U.S. state. One application reaches every agency over a shared data exchange. Take the guided tour.">
+<meta property="og:description" content="A working model of a business portal for a U.S. state. One application reaches every agency over a shared data exchange. Open it for a guided demo.">
 <meta property="og:url" content="{{ORIGIN}}/">
 <meta property="og:image" content="{{ORIGIN}}/static/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -37,6 +31,10 @@ if (location.pathname === "/" && !location.hash) {
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<div class="demo-bar"><div class="wrap demo-bar-row">
+  <span>This is a demonstration. Absaroka is a made-up state, and every business and person here is invented.</span>
+  <span class="demo-bar-links"><a href="#/guide">Guided demo</a><a href="#/decisions">What we decided and why</a></span>
+</div></div>
 <header class="masthead">
   <div class="wrap masthead-row">
     <a class="brand" href="#/">
@@ -63,7 +61,7 @@ if (location.pathname === "/" && !location.hash) {
   </div>
 </footer>
 <script src="/static/app.js"></script>
-<script src="/static/tour.js"></script>
+<script src="/static/guide.js"></script>
 <script src="/static/service-demos.js"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </body>

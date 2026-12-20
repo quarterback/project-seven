@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "The browser guide simulates the portal. Only the linked portal tour uses the shared test services.",
+  "scope": "The guided demo at /#/guide drives the real portal and uses the shared test services. The decisions behind the design are listed at /#/decisions.",
   "api": "https://project-seven.fly.dev/openapi.json",
   "deployment": {
     "hosted": "reference router, single Python process, separate SQLite files",

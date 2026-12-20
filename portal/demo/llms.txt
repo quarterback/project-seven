@@ -7,7 +7,7 @@
 - [Engineering brief](./briefing.md) explains the domain model, segregation limits, authority checks and failure cases.
 - [Architecture](./architecture.json) describes message contents, record ownership and implementation references.
 - [API specification](https://project-seven.fly.dev/openapi.json) documents the portal gateway.
-- [Interactive guide](./index.html) simulates three locations in a browser.
-- [Portal tour](https://project-seven.fly.dev/#/tour) uses a shared test system and can create synthetic records.
+- [Guided demo](https://project-seven.fly.dev/#/guide) walks through the real portal on a shared test system and can create synthetic records.
+- [Design decisions](https://project-seven.fly.dev/#/decisions) lists what was decided, what each choice replaced and what it costs.
 
-A useful briefing explains which decisions remain local, where data is copied and what a pilot would need to verify. The documentation is sufficient for a read-only review. The tour and administrative operations change shared test data.
+A useful briefing explains which decisions remain local, where data is copied and what a pilot would need to verify. The documentation is sufficient for a read-only review. The guided demo and administrative operations change shared test data.

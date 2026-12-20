@@ -28,13 +28,12 @@
   </div></div>
 </header>
 <main class="wrap"><div class="measure">
-<p><a href="./">Return to the filing demonstration</a></p><h1 id="how-the-absaroka-business-exchange-handles-a-filing">How the
+<p><a href="/#/guide">Open the guided demo</a></p><h1 id="how-the-absaroka-business-exchange-handles-a-filing">How the
 Absaroka Business Exchange handles a filing</h1>
-<p>Absaroka is a fictional state. The interactive guide simulates a case
-in the browser. The <a
-href="/#/tour">portal tour</a> runs
-transactions against shared synthetic records. Neither environment
-connects to Kansas. The engineering choices below describe the
+<p>Absaroka is a fictional state. The <a
+href="/#/guide">guided demo</a> runs
+transactions against shared synthetic records. It doesn't connect to
+Kansas. The engineering choices below describe the
 prototype. The policy and operational questions identify work a state
 would still have to do.</p>
 <h2 id="how-the-model-assigns-responsibility">How the model assigns
@@ -213,7 +212,7 @@ returns a 409 error for an unknown ID. This check establishes session
 history. It cannot establish that an owner saw and approved the exact
 contents. A production design would need an approval record tied to the
 version the owner reviewed.</p>
-<p>In the portal tour, Kestrel Assistant has permission to handle an
+<p>In the guided demo, Kestrel Assistant has permission to handle an
 annual report and a city license. The authority register denies its
 attempt to file a tax return. The trace lets staff inspect which
 permission was missing.</p>
