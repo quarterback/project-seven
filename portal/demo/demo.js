@@ -15,7 +15,7 @@ function render(focus) {
     ...(county ? [['Daily traffic at a commercial site','Yes']] : [])
   ];
   const text = [
-    'Dana enters the business details once. The portal checks which local office serves this address.',
+    'Dana can use the same application to register her business and open a state tax account.',
     gap ? 'Halvorsen handles licensing separately. Dana can still apply for state registration and a tax account here.' :
     county ? 'The county asks whether customers will drive to the site each day. Its road department reviews commercial sites with daily traffic.' :
     'The city asks about food service because a bakery needs a health inspection.',
@@ -24,17 +24,19 @@ function render(focus) {
     'The owner sees two approvals. A local employee must record the result of the '+review+'. Assume the site passed and review the case as that employee.',
     'Dana can now see the local approval. The state registration and tax account stayed in effect throughout the review.'
   ];
-  el('step').textContent = 'Step '+(step+1)+' of '+(final+1);
+  const labels = ['Application','Requirements','Registration',...(gap ? [] : ['Local review']),'Receipt'];
+  el('step').innerHTML = labels.map((label,i) =>
+    '<li '+(i===step?'class="on" aria-current="step"':i<step?'class="done"':'')+'>'+label+'</li>').join('');
   el('heading').textContent = ['Review the application','Check the requirements','Use the state identifier',gap?'Contact the city separately':'Review the local request','Read the updated receipt'][step];
   el('place').disabled = step > 0;
-  el('back').hidden = !step;
+  el('back').style.display = step ? '' : 'none';
   el('next').textContent = step === final ? 'Compare another location' :
     ['Check requirements','Register the business',gap?'Open the tax account':'Send the remaining requests',county?'Approve road access':'Approve the inspection'][step];
   if(step > 0) rows.splice(1,rows.length-1,
     ['State registration',step >= 2?'Approved':'Ready to file'],
     ['Tax account',step >= 3?'Open':'Waiting'],
     [local,gap?'File separately':status]);
-  el('form').innerHTML = '<dl>'+rows.map(([key,val])=>'<div><dt>'+key+'</dt><dd>'+val+'</dd></div>').join('')+'</dl><p>'+text[step]+'</p>';
+  el('form').innerHTML = '<table class="stack costs"><tbody>'+rows.map(([key,val])=>'<tr><td>'+key+'</td><td>'+val+'</td></tr>').join('')+'</tbody></table><p>'+text[step]+'</p>';
   el('caption').textContent = [
     'The portal asks the exchange which offices cover the address. Each office publishes its own requirements.',
     'The filing service saves a draft. The registry must issue a business identifier before the other offices can act.',
@@ -53,8 +55,9 @@ function render(focus) {
     ['Authority register','Each agency checks who may act.',
     'The register evaluates who is acting, whom they represent and what they want to do. It records the decision. A filing service needs permission for the specific action.',false]
   ];
-  el('map').innerHTML = '<div class="root"><b>Portal and filing API</b><br><small>The gateway retains the application and receipts. The exchange routes requests.</small></div>'+
-    nodes.map(([name,summary,detail,on])=>'<div class="node"><details class="'+(on?'active':'')+'"><summary>'+name+'<small>'+summary+'</small></summary><p>'+detail+'</p></details></div>').join('');
+  el('map').innerHTML = nodes.map(([name,summary,detail]) =>
+    '<details><summary>'+name+'</summary><p>'+summary+' '+detail+'</p></details>').join('') +
+    '<details><summary>Filing API</summary><p>The gateway keeps the application and the agencies’ receipts. The exchange routes each request to the office responsible for it.</p><a href="/docs">Read the API documentation</a></details>';
   if(focus) el('heading').focus();
 }
 el('place').onchange = () => render(false);
