@@ -7,7 +7,7 @@ See the [research history](research/README.md), [Delaware proposal](research/del
 
 Start with examples/summary.json. Compare its counts with examples/examination.json. Find action x, follow decision d back to grant, then compare the action time with stop. The vendor's contract reference supports the report that an action occurred. It says nothing about permission to act.
 
-Then run demo.py. It follows one synthetic AI company through 200 days of reporting under a Delaware rule sheet, from its first filing to its closing report, and prints the receipt a state desk sends back for each one. The company leaves one order out of every report. All of its reports pass. The order is found when the vendor sends the state its own statement.
+Then run demo.py. It follows one synthetic AI company through 200 days of reporting under a Delaware rule sheet, from its first filing to its closing report, and prints the receipt a state desk sends back for each one.
 
 ### What is in this folder
 
@@ -16,15 +16,12 @@ Then run demo.py. It follows one synthetic AI company through 200 days of report
 | filing.schema.json | The shape of a filing and of every record in it. |
 | rules.schema.json | The shape of a state rule sheet. |
 | rules/us-de.aic.draft-2026-06-02.json | A rule sheet for the June 2, 2026 Delaware draft. |
-| statement.schema.json | The shape of a statement an outside party sends to the state. |
 | validate.py | Checks one filing, with or without a rule sheet. |
 | history.py | Checks a firm's filings against each other. Includes a simulated state report desk. |
-| reconcile.py | Compares a firm's filings with statements from vendors, banks and other outside parties. |
 | recorder.py | Writes records as an agent works and builds the filings. |
 | demo.py | A simulated company, agent, bank, vendors and state desk. |
 | conformance/cases.json | Filings with the result any validator must return for each. |
-| conformance/statements.json | Outside statements with the findings any desk must return for each. |
-| examples/ | One small case shown as each filing type, and the demo's filings and outside statements under examples/delaware/. |
+| examples/ | One small case shown as each filing type, and the demo's filings under examples/delaware/. |
 | build.py | Regenerates the schemas, the rule sheet, the examples and the conformance cases. |
 
 ### Run the reference implementation
@@ -41,7 +38,7 @@ Exit 0 means the filing passed the implemented structural checks. Exit 1 indicat
 
 ### 1. Exchange rules
 
-The normative artifacts are filing.schema.json, rules.schema.json and statement.schema.json (JSON Schema Draft 2020-12) and sections 1 to 7 here. The schemas govern field names, required fields and types. These sections govern meaning and cross-record checks. Implementers should report disagreements between them. The Python code is a reference implementation. The examples are illustrative. This is an independent proposal with no official adoption or endorsement.
+The normative artifacts are filing.schema.json and rules.schema.json (JSON Schema Draft 2020-12) and sections 1 to 6 here. The schemas govern field names, required fields and types. These sections govern meaning and cross-record checks. Implementers should report disagreements between them. The Python code is a reference implementation. The examples are illustrative. This is an independent proposal with no official adoption or endorsement.
 
 A sender MUST use UTF-8 JSON with unique object keys and the exact version. Reject unknown fields. Use UTC timestamps to whole seconds. Intervals include the start and exclude the end. The end cannot follow submission. Use integer minor units and three uppercase currency letters. The sender and recipient must agree on currency codes and scales before exchange. Examples use USD cents. Do not sum different currencies.
 
@@ -130,8 +127,6 @@ A state publishes one rule sheet. A firm's recorder reads it to learn what to re
 | signed_kinds | Record kinds that must carry a signature reference. | Review finding unsigned. |
 | operations | The allowed operation codes. | Error code. |
 | incident_categories | The allowed incident category codes. | Error code. |
-| statement_roles | The party roles the state expects an outside statement from: counterparty, provider or both. | None in the validator. The desk returns no_statement and unidentified_party. See section 7. |
-| statement_signed | Whether an outside statement must carry a signature reference. | None in the validator. The desk returns unsigned_statement. |
 | change_due_days, closing_notice_days, wind_down_days, retention_days, test_window_days | Deadlines a recorder and a state desk track. | None. One filing cannot show them. |
 
 A filing checked against a rule sheet must name that sheet's profile ID, or the validator returns the error profile.
@@ -166,41 +161,17 @@ history.py holds the state's side. Desk.receive() checks a filing against the ru
 
 conformance/cases.json lists filings with the result a validator must return for each: whether the filing is valid, error codes that must appear and the exact list of review findings. Another implementation of the validator can run the same cases. A recorder conforms when the filings it builds pass the validator under the rule sheet it claims.
 
-### 7. Outside statements
-
-Every check above reads what the firm chose to report. A firm that leaves an action out of every filing passes all of them. An outside statement is the one record the firm does not write.
-
-A vendor, a bank or another outside party sends a statement straight to the state. It names the sender by registry reference, names the firm it is about, covers a period and lists what the sender's own system shows: a reference, a time, a kind, a status and an amount for each line. The shape is in statement.schema.json. A statement is not a filing and does not change the filing format.
-
-reconcile.py compares statements with the firm's filings. A line matches when the firm filed an evidence record that cites the same reference and names a party with the sender's registry reference. Desk.receive_statement() runs the comparison and returns a receipt.
-
-| Code | Condition |
-|---|---|
-| unreported_activity | The statement lists a completed line that no filing cites, at a time a full periodic return or a closing report says it covers. |
-| amount_mismatch | The firm reported the action with a different amount or currency. |
-| status_mismatch | One side says the action completed and the other does not. |
-| unconfirmed_reference | The firm cites a reference from the sender, within the statement's period, that the statement does not list. |
-| other_firm | The statement is about a different firm than the filings on hand. |
-| reference_mismatch | The statement lists a completed line that no filing cites by number, and the firm reported a completed action with the same sender, the same amount and currency, within 24 hours, under a number the statement does not list. The finding names both numbers. |
-| unsigned_statement | The rule sheet requires a signature reference and the statement has none. |
-| no_statement | The firm reported dealings with a party, in time it has reported in full, and the desk holds no statement from that party covering that time. Applies to the roles in statement_roles. |
-| unidentified_party | The same, for a party the firm reported without a registry reference. No statement can ever be matched to it. |
-
-The reference on a statement line is the sender's own number. A firm MUST cite that number exactly as the sender issued it. The reference recorder never takes the number from the agent or from the firm. It copies it from what the sender's system returned. When the two numbers still differ, the desk returns reference_mismatch in place of unreported_activity, so a naming difference is recorded as a naming difference.
-
-A state may keep a list of registry references allowed to send statements. The desk rejects a statement from a sender that is not on the list with the error unknown_sender.
-
-A line is checked only for time the firm has reported in full. A registration, a change, an incident report and an examination package cover part of the record, so a missing line there proves nothing.
-
-The demo shows the case. On day 150 the agent orders $60,000 of goods without going through the recorder. The company's regular report for that period is well formed and its reports agree with each other. On day 185 the vendor's statement arrives and the desk returns unreported_activity for that order.
-
-### 8. Implementation boundaries
+### 7. Implementation boundaries
 
 This draft covers exchange, checks on one filing and checks across one firm's filings. It does not authenticate a filer, verify signatures, enforce retention, prove coverage, resolve external evidence or determine liability. A production authority must specify those controls, confidentiality, access, correction deadlines and appeal procedures. Compare independently sourced records with company assertions. Keep the original filing and examiner findings separate.
 
-An action the firm left out of every filing is found only when an outside party that took part in it sends a statement. Each limit of that check now has a gate or leaves a note, except one. A party that sends no statement is named by no_statement. A sender the state has not registered is rejected, and an unsigned statement is flagged. The desk still does not verify a signature. A firm and a sender that use different numbers for one deal get reference_mismatch. The limit with no gate is a party that leaves the same action out of its own statement. The only check on that is a second outside party to the same deal, such as the bank that moved the money.
+No check here can find an action that the firm left out of every filing. Only a record from outside the firm, such as a vendor's or a bank's ledger, can show that.
 
 This version focuses on single-currency monetary operations per grant. Multi-party delegation, nonmonetary permissions, cumulative limits, liability valuation, member contributions, the filed statement of purpose and independent recorder certification remain open. Version changes require new fixtures and a migration note. A jurisdiction should identify its own profile and version rather than changing the meaning of core fields.
+
+### Set aside for later
+
+archive/outside-statements holds a way for vendors and banks to report to the state, so the state can compare their records with a company's. It is not part of this version. The folder's README says what it is and why it is set aside.
 
 ### Moving from 0.1.0 to 0.2.0
 
@@ -210,7 +181,7 @@ This version focuses on single-currency monetary operations per grant. Multi-par
 4. Add capital to the counts in every periodic return. Use 0 when the period has no capital record.
 5. profile now accepts any ID. Keep core when no rule sheet applies.
 
-New in 0.2.0: the capital record, the closing report, three review findings, the rule that a mandate travels with its revocations, rule sheets, the Delaware rule sheet, the recorder, checks across filings, outside statements, the simulated desk and the conformance cases. A 0.1.0 filing does not validate as 0.2.0 until the steps above are done.
+New in 0.2.0: the capital record, the closing report, three review findings, the rule that a mandate travels with its revocations, rule sheets, the Delaware rule sheet, the recorder, checks across filings, the simulated desk and the conformance cases. A 0.1.0 filing does not validate as 0.2.0 until the steps above are done.
 
 ### Reuse
 

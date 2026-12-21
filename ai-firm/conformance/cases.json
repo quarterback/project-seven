@@ -58,7 +58,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -200,7 +200,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -431,7 +431,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -660,7 +660,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -890,7 +890,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -1207,7 +1207,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -1453,7 +1453,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -1685,7 +1685,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -1902,7 +1902,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -2149,7 +2149,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -2397,7 +2397,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -2645,7 +2645,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -2875,7 +2875,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -3109,7 +3109,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -3340,7 +3340,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -3588,7 +3588,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -3876,7 +3876,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -4110,7 +4110,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
@@ -4344,7 +4344,7 @@
             "signed_ref": null,
             "data": {
               "role": "counterparty",
-              "registry_ref": "demo.vendor.7"
+              "registry_ref": null
             }
           },
           {
