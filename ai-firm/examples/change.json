@@ -52,7 +52,7 @@
       "signed_ref": null,
       "data": {
         "role": "counterparty",
-        "registry_ref": null
+        "registry_ref": "demo.vendor.7"
       }
     },
     {

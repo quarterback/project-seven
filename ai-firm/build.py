@@ -118,6 +118,17 @@ sheet_schema = obj(standard=fixed(VERSION), profile=key, authority=dict(type='st
 sheet_schema['$schema'] = 'https://json-schema.org/draft/2020-12/schema'
 write('rules.schema.json', sheet_schema)
 
+# --- Outside statement schema ------------------------------------------------------------
+# A vendor, a bank or another outside party sends this straight to the state. It lists what
+# that party's own system shows it did with the firm.
+
+line = obj(ref=key, at=time, kind=key, status=choice('completed refused failed cancelled'), **money)
+statement_schema = obj(version=fixed(VERSION), statement_id=key,
+                       sender=obj(registry_ref=key, role=choice('counterparty provider')),
+                       about=key, start=time, end=time, submitted=time, lines=arr(line))
+statement_schema['$schema'] = 'https://json-schema.org/draft/2020-12/schema'
+write('statement.schema.json', statement_schema)
+
 # --- Delaware rule sheet -----------------------------------------------------------------
 # "statute" marks a value the June 2, 2026 draft states. "assumed" marks a value the draft
 # leaves to a rule or to the Secretary of State, filled in here so the sheet can be tested.
@@ -177,7 +188,7 @@ def add(i, k, **data):
 
 
 for i, role in [('firm', 'entity'), ('owner', 'principal'), ('officer', 'reviewer'), ('vendor', 'counterparty')]:
-    add(i, 'party', role=role, registry_ref='demo.001' if i == 'firm' else None)
+    add(i, 'party', role=role, registry_ref={'firm': 'demo.001', 'vendor': 'demo.vendor.7'}.get(i))
 add('bot', 'agent', operator='firm', release='v2')
 add('grant', 'mandate', grantor='owner', agent='bot', operation='purchase', expires=t(55), limit_minor=10000000, currency='USD')
 add('funds', 'capital', cash_minor=30000000, assets_minor=30000000, liabilities_minor=0, currency='USD')
@@ -313,3 +324,45 @@ f['submitted'] = '2026-08-01T10:51:00Z'
 case('delaware_late_periodic', f, rules=DELAWARE_FILE, review=FOUND + ['late_filing'])
 
 write('conformance/cases.json', dict(standard=VERSION, cases=cases))
+
+# --- Outside statement cases -------------------------------------------------------------
+# Each case names the firm's filings on hand, one outside statement and the findings a
+# conforming desk must return when it compares them.
+
+outside = []
+
+
+def vendor_statement(*lines, about='demo.001', sender='demo.vendor.7'):
+    return dict(version=VERSION, statement_id='vendor.june', sender=dict(registry_ref=sender, role='counterparty'),
+                about=about, start=t(0), end=t(50), submitted=t(60),
+                lines=[dict(ref=ref, at=t(minute), kind='contract', status=status, amount_minor=amount, currency='USD')
+                       for ref, minute, status, amount in lines])
+
+
+def outside_case(name, filings, statement, valid=True, review=None):
+    outside.append(dict(name=name, filings=filings, statement=statement, expect=dict(valid=valid, review=review)))
+
+
+REPORTED = ('contract.82', 10, 'completed', 12500000)
+outside_case('statement_agrees', ['periodic'], vendor_statement(REPORTED), review=[])
+outside_case('order_the_firm_never_reported', ['periodic'], vendor_statement(REPORTED, ('contract.83', 20, 'completed', 6000000)),
+             review=['unreported_activity vendor.june contract.83'])
+outside_case('order_outside_any_reported_period', ['examination'], vendor_statement(REPORTED, ('contract.83', 20, 'completed', 6000000)),
+             review=[])
+outside_case('refused_order_is_not_a_commitment', ['periodic'], vendor_statement(REPORTED, ('contract.84', 20, 'refused', 6000000)),
+             review=[])
+outside_case('amounts_disagree', ['periodic'], vendor_statement(('contract.82', 10, 'completed', 15000000)),
+             review=['amount_mismatch vendor.june contract.82'])
+outside_case('vendor_says_it_never_happened', ['periodic'], vendor_statement(('contract.82', 10, 'cancelled', 12500000)),
+             review=['status_mismatch vendor.june contract.82'])
+outside_case('firm_cites_a_receipt_the_vendor_lacks', ['periodic'], vendor_statement(),
+             review=['unconfirmed_reference vendor.june e'])
+outside_case('statement_about_another_firm', ['periodic'], vendor_statement(REPORTED, about='demo.999'),
+             review=['other_firm vendor.june'])
+outside_case('statement_from_an_unknown_party', ['periodic'], vendor_statement(('x.1', 20, 'completed', 100), sender='demo.unknown'),
+             review=['unreported_activity vendor.june x.1'])
+bad = vendor_statement(REPORTED)
+bad['lines'][0]['at'] = t(55)
+outside_case('line_outside_the_statement_period', ['periodic'], bad, valid=False)
+
+write('conformance/statements.json', dict(standard=VERSION, cases=outside))

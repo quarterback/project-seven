@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "statement_id": "vendor-b.2027-h1",
+  "sender": {
+    "registry_ref": "de.corp.5127",
+    "role": "counterparty"
+  },
+  "about": "de.aic.0001",
+  "start": "2027-01-04T00:00:00Z",
+  "end": "2027-07-03T00:00:00Z",
+  "submitted": "2027-07-08T09:00:00Z",
+  "lines": [
+    {
+      "ref": "vendor-b.contract.82",
+      "at": "2027-04-14T11:00:00Z",
+      "kind": "contract",
+      "status": "completed",
+      "amount_minor": 12500000,
+      "currency": "USD"
+    },
+    {
+      "ref": "vendor-b.contract.97",
+      "at": "2027-06-03T09:00:00Z",
+      "kind": "contract",
+      "status": "completed",
+      "amount_minor": 6000000,
+      "currency": "USD"
+    }
+  ]
+}

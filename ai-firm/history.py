@@ -6,6 +6,7 @@ accepts and answers each submission with a receipt.
 """
 from datetime import datetime, timezone
 
+from reconcile import check_statement, reconcile
 from validate import STAMP, check
 
 
@@ -75,6 +76,7 @@ class Desk:
         self.rules = rules
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.filings = []
+        self.statements = []
         self.receipts = []
 
     def receive(self, filing):
@@ -94,3 +96,21 @@ class Desk:
                        errors=errors, review=review, history=history)
         self.receipts.append(receipt)
         return receipt
+
+    def receive_statement(self, statement):
+        """Take a statement from an outside party and compare it with the firm's filings."""
+        errors = check_statement(statement)
+        accepted = not errors
+        review = []
+        if accepted:
+            self.statements.append(statement)
+            review = reconcile(self.filings, [statement])
+        receipt = dict(receipt_id='receipt.%04d' % (len(self.receipts) + 1),
+                       statement_id=statement.get('statement_id') if isinstance(statement, dict) else None,
+                       received=self.clock().strftime(STAMP), accepted=accepted, errors=errors, review=review)
+        self.receipts.append(receipt)
+        return receipt
+
+    def reconcile(self):
+        """Compare every filing on hand with every outside statement on hand."""
+        return reconcile(self.filings, self.statements)

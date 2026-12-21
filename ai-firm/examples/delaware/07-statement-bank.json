@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "statement_id": "bank.2027-h1",
+  "sender": {
+    "registry_ref": "de.bank.0300",
+    "role": "provider"
+  },
+  "about": "de.aic.0001",
+  "start": "2027-01-04T00:00:00Z",
+  "end": "2027-07-03T00:00:00Z",
+  "submitted": "2027-07-08T09:00:00Z",
+  "lines": [
+    {
+      "ref": "bank.transfer.7731",
+      "at": "2027-01-24T09:00:00Z",
+      "kind": "payment",
+      "status": "completed",
+      "amount_minor": 4000000,
+      "currency": "USD"
+    }
+  ]
+}
