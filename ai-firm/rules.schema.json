@@ -436,6 +436,61 @@
               "minLength": 1
             }
           }
+        },
+        "statement_roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "source",
+            "cite"
+          ],
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "counterparty",
+                  "provider"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "source": {
+              "enum": [
+                "statute",
+                "assumed"
+              ]
+            },
+            "cite": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "statement_signed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "source",
+            "cite"
+          ],
+          "properties": {
+            "value": {
+              "type": "boolean"
+            },
+            "source": {
+              "enum": [
+                "statute",
+                "assumed"
+              ]
+            },
+            "cite": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     }

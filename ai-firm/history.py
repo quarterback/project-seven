@@ -6,7 +6,7 @@ accepts and answers each submission with a receipt.
 """
 from datetime import datetime, timezone
 
-from reconcile import check_statement, reconcile
+from reconcile import check_statement, missing_statements, reconcile
 from validate import STAMP, check
 
 
@@ -72,8 +72,9 @@ def check_history(filings):
 class Desk:
     """A simulated state report desk. It accepts well formed filings and keeps every one."""
 
-    def __init__(self, rules=None, clock=None):
+    def __init__(self, rules=None, clock=None, known_senders=None):
         self.rules = rules
+        self.known_senders = known_senders
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.filings = []
         self.statements = []
@@ -99,12 +100,12 @@ class Desk:
 
     def receive_statement(self, statement):
         """Take a statement from an outside party and compare it with the firm's filings."""
-        errors = check_statement(statement)
+        errors = check_statement(statement, self.known_senders)
         accepted = not errors
         review = []
         if accepted:
             self.statements.append(statement)
-            review = reconcile(self.filings, [statement])
+            review = reconcile(self.filings, [statement], self.rules)
         receipt = dict(receipt_id='receipt.%04d' % (len(self.receipts) + 1),
                        statement_id=statement.get('statement_id') if isinstance(statement, dict) else None,
                        received=self.clock().strftime(STAMP), accepted=accepted, errors=errors, review=review)
@@ -112,5 +113,6 @@ class Desk:
         return receipt
 
     def reconcile(self):
-        """Compare every filing on hand with every outside statement on hand."""
-        return reconcile(self.filings, self.statements)
+        """Compare every filing on hand with every outside statement on hand, and name
+        the outside parties that owe a statement."""
+        return reconcile(self.filings, self.statements, self.rules) + missing_statements(self.filings, self.statements, self.rules)

@@ -9,6 +9,7 @@
   "start": "2027-01-04T00:00:00Z",
   "end": "2027-07-03T00:00:00Z",
   "submitted": "2027-07-08T09:00:00Z",
+  "signed_ref": "sig.vendor-a.2027-h1",
   "lines": [
     {
       "ref": "vendor-a.order.118",

@@ -17,6 +17,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -28,9 +29,12 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
-        "review": []
+        "review": [],
+        "missing": null
       }
     },
     {
@@ -49,6 +53,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -68,11 +73,14 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
         "review": [
           "unreported_activity vendor.june contract.83"
-        ]
+        ],
+        "missing": null
       }
     },
     {
@@ -91,6 +99,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -110,9 +119,12 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
-        "review": []
+        "review": [],
+        "missing": null
       }
     },
     {
@@ -131,6 +143,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -150,9 +163,12 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
-        "review": []
+        "review": [],
+        "missing": null
       }
     },
     {
@@ -171,6 +187,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -182,11 +199,14 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
         "review": [
           "amount_mismatch vendor.june contract.82"
-        ]
+        ],
+        "missing": null
       }
     },
     {
@@ -205,6 +225,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -216,11 +237,14 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
         "review": [
           "status_mismatch vendor.june contract.82"
-        ]
+        ],
+        "missing": null
       }
     },
     {
@@ -239,13 +263,17 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": []
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
         "review": [
           "unconfirmed_reference vendor.june e"
-        ]
+        ],
+        "missing": null
       }
     },
     {
@@ -264,6 +292,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -275,11 +304,14 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
         "review": [
           "other_firm vendor.june"
-        ]
+        ],
+        "missing": null
       }
     },
     {
@@ -298,6 +330,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "x.1",
@@ -309,11 +342,14 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": true,
         "review": [
           "unreported_activity vendor.june x.1"
-        ]
+        ],
+        "missing": null
       }
     },
     {
@@ -332,6 +368,7 @@
         "start": "2026-06-01T10:00:00Z",
         "end": "2026-06-01T10:50:00Z",
         "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
         "lines": [
           {
             "ref": "contract.82",
@@ -343,9 +380,261 @@
           }
         ]
       },
+      "rules": null,
+      "known_senders": null,
       "expect": {
         "valid": false,
-        "review": null
+        "review": null,
+        "missing": null
+      }
+    },
+    {
+      "name": "order_number_drift",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
+        "lines": [
+          {
+            "ref": "contract.82-B",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "rules": null,
+      "known_senders": null,
+      "expect": {
+        "valid": true,
+        "review": [
+          "reference_mismatch vendor.june contract.82-B e"
+        ],
+        "missing": null
+      }
+    },
+    {
+      "name": "sender_is_registered",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "rules": null,
+      "known_senders": [
+        "demo.vendor.7"
+      ],
+      "expect": {
+        "valid": true,
+        "review": [],
+        "missing": null
+      }
+    },
+    {
+      "name": "sender_is_not_registered",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.unknown",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "rules": null,
+      "known_senders": [
+        "demo.vendor.7"
+      ],
+      "expect": {
+        "valid": false,
+        "review": null,
+        "missing": null
+      }
+    },
+    {
+      "name": "statement_without_a_signature",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": null,
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "rules": "rules/us-de.aic.draft-2026-06-02.json",
+      "known_senders": null,
+      "expect": {
+        "valid": true,
+        "review": [
+          "unsigned_statement vendor.june"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "signed_statement_on_file",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": "sig.vendor.june",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "rules": "rules/us-de.aic.draft-2026-06-02.json",
+      "known_senders": null,
+      "expect": {
+        "valid": true,
+        "review": [],
+        "missing": []
+      }
+    },
+    {
+      "name": "vendor_sent_nothing",
+      "filings": [
+        "periodic"
+      ],
+      "statement": null,
+      "rules": "rules/us-de.aic.draft-2026-06-02.json",
+      "known_senders": null,
+      "expect": {
+        "valid": true,
+        "review": null,
+        "missing": [
+          "no_statement vendor"
+        ]
+      }
+    },
+    {
+      "name": "statement_stops_before_the_deal",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:05:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "signed_ref": "sig.vendor.june",
+        "lines": []
+      },
+      "rules": "rules/us-de.aic.draft-2026-06-02.json",
+      "known_senders": null,
+      "expect": {
+        "valid": true,
+        "review": [],
+        "missing": [
+          "no_statement vendor"
+        ]
+      }
+    },
+    {
+      "name": "vendor_the_state_cannot_identify",
+      "filings": [
+        "unnamed-vendor"
+      ],
+      "statement": null,
+      "rules": "rules/us-de.aic.draft-2026-06-02.json",
+      "known_senders": null,
+      "expect": {
+        "valid": true,
+        "review": null,
+        "missing": [
+          "unidentified_party vendor"
+        ]
       }
     }
   ]

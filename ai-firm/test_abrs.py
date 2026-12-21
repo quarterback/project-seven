@@ -5,7 +5,7 @@ from pathlib import Path
 
 import demo
 from history import Desk, check_history
-from reconcile import check_statement, reconcile
+from reconcile import check_statement, missing_statements, reconcile
 from recorder import Recorder
 from validate import check, read
 
@@ -79,12 +79,18 @@ class Conformance(unittest.TestCase):
 class OutsideStatements(unittest.TestCase):
     def test_cases(self):
         cases = json.loads((HERE / 'conformance' / 'statements.json').read_text())['cases']
-        self.assertGreaterEqual(len(cases), 10)
+        self.assertGreaterEqual(len(cases), 18)
         for c in cases:
-            errors = check_statement(c['statement'])
-            self.assertEqual(not errors, c['expect']['valid'], c['name'])
-            if c['expect']['review'] is not None:
-                self.assertEqual(reconcile([example(n) for n in c['filings']], [c['statement']]), c['expect']['review'], c['name'])
+            rules = read(HERE / c['rules']) if c['rules'] else None
+            filings = [example(n) for n in c['filings']]
+            sent = [c['statement']] if c['statement'] else []
+            want = c['expect']
+            if sent:
+                self.assertEqual(not check_statement(sent[0], c['known_senders']), want['valid'], c['name'])
+            if want['review'] is not None:
+                self.assertEqual(reconcile(filings, sent, rules), want['review'], c['name'])
+            if want['missing'] is not None:
+                self.assertEqual(missing_statements(filings, sent, rules), want['missing'], c['name'])
 
 
 class Reporting(unittest.TestCase):
@@ -159,6 +165,10 @@ class Reporting(unittest.TestCase):
         self.assertFalse(desk.receive_statement(bad)['accepted'])
         self.assertEqual(desk.statements, [])
         self.assertFalse(desk.receive_statement('not a statement')['accepted'])
+        stranger = fresh(self.statements[0])
+        stranger['sender']['registry_ref'] = 'de.corp.9999'
+        self.assertEqual(self.desk.receive_statement(stranger)['errors'], ['unknown_sender'])
+        self.desk.receipts.pop()
 
     def test_desk_rejects_and_keeps_nothing(self):
         desk = Desk()
