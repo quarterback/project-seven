@@ -67,32 +67,6 @@
   },
   {
     "receipt_id": "receipt.0007",
-    "statement_id": "bank.2027-h1",
-    "received": "2027-07-08T09:00:00Z",
-    "accepted": true,
-    "errors": [],
-    "review": []
-  },
-  {
-    "receipt_id": "receipt.0008",
-    "statement_id": "vendor-a.2027-h1",
-    "received": "2027-07-08T09:00:00Z",
-    "accepted": true,
-    "errors": [],
-    "review": []
-  },
-  {
-    "receipt_id": "receipt.0009",
-    "statement_id": "vendor-b.2027-h1",
-    "received": "2027-07-08T09:00:00Z",
-    "accepted": true,
-    "errors": [],
-    "review": [
-      "unreported_activity vendor-b.2027-h1 vendor-b.contract.97"
-    ]
-  },
-  {
-    "receipt_id": "receipt.0010",
     "filing_id": "aic.0007.closing",
     "received": "2027-07-23T09:00:00Z",
     "accepted": true,

@@ -93,19 +93,6 @@
       ],
       "source": "assumed",
       "cite": "\u00a7 8005(c)(10)c., \u00a7 8010(b) and \u00a7 8010(c) name the events. The codes are assumed."
-    },
-    "statement_roles": {
-      "value": [
-        "counterparty",
-        "provider"
-      ],
-      "source": "assumed",
-      "cite": "The draft does not ask outside parties to report to the state."
-    },
-    "statement_signed": {
-      "value": true,
-      "source": "assumed",
-      "cite": "The draft does not ask outside parties to report to the state."
     }
   }
 }
