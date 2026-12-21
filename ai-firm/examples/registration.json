@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "profile": "core",
   "entity": "firm",
   "start": "2026-06-01T10:00:00Z",
@@ -13,6 +13,7 @@
       "at": "2026-06-01T10:00:00Z",
       "recorded": "2026-06-01T10:00:00Z",
       "source_ref": "demo.party",
+      "signed_ref": null,
       "data": {
         "role": "entity",
         "registry_ref": "demo.001"
@@ -24,6 +25,7 @@
       "at": "2026-06-01T10:01:00Z",
       "recorded": "2026-06-01T10:01:00Z",
       "source_ref": "demo.party",
+      "signed_ref": null,
       "data": {
         "role": "principal",
         "registry_ref": null
@@ -35,6 +37,7 @@
       "at": "2026-06-01T10:02:00Z",
       "recorded": "2026-06-01T10:02:00Z",
       "source_ref": "demo.party",
+      "signed_ref": null,
       "data": {
         "role": "reviewer",
         "registry_ref": null
@@ -46,6 +49,7 @@
       "at": "2026-06-01T10:03:00Z",
       "recorded": "2026-06-01T10:03:00Z",
       "source_ref": "demo.party",
+      "signed_ref": null,
       "data": {
         "role": "counterparty",
         "registry_ref": null
@@ -57,6 +61,7 @@
       "at": "2026-06-01T10:04:00Z",
       "recorded": "2026-06-01T10:04:00Z",
       "source_ref": "demo.agent",
+      "signed_ref": null,
       "data": {
         "operator": "firm",
         "release": "v2"
@@ -68,6 +73,7 @@
       "at": "2026-06-01T10:05:00Z",
       "recorded": "2026-06-01T10:05:00Z",
       "source_ref": "demo.mandate",
+      "signed_ref": null,
       "data": {
         "grantor": "owner",
         "agent": "bot",
@@ -78,11 +84,26 @@
       }
     },
     {
-      "id": "terms",
-      "kind": "context",
+      "id": "funds",
+      "kind": "capital",
       "at": "2026-06-01T10:06:00Z",
       "recorded": "2026-06-01T10:06:00Z",
+      "source_ref": "demo.capital",
+      "signed_ref": null,
+      "data": {
+        "cash_minor": 30000000,
+        "assets_minor": 30000000,
+        "liabilities_minor": 0,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "terms",
+      "kind": "context",
+      "at": "2026-06-01T10:07:00Z",
+      "recorded": "2026-06-01T10:07:00Z",
       "source_ref": "demo.context",
+      "signed_ref": null,
       "data": {
         "item_ref": "terms.v3",
         "access": "supplied"
@@ -91,9 +112,10 @@
     {
       "id": "d",
       "kind": "decision",
-      "at": "2026-06-01T10:07:00Z",
-      "recorded": "2026-06-01T10:07:00Z",
+      "at": "2026-06-01T10:08:00Z",
+      "recorded": "2026-06-01T10:08:00Z",
       "source_ref": "demo.decision",
+      "signed_ref": null,
       "data": {
         "agent": "bot",
         "mandate": "grant",

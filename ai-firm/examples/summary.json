@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "profile": "core",
   "entity": "firm",
   "start": "2026-06-01T10:00:00Z",
@@ -13,6 +13,7 @@
       "at": "2026-06-01T10:00:00Z",
       "recorded": "2026-06-01T10:00:00Z",
       "source_ref": "demo.party",
+      "signed_ref": null,
       "data": {
         "role": "entity",
         "registry_ref": "demo.001"
@@ -33,6 +34,7 @@
       "approval": 0,
       "action": 1,
       "obligation": 1,
+      "capital": 1,
       "intervention": 0,
       "incident": 1,
       "remedy": 1,

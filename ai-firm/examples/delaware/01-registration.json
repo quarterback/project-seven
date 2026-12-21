@@ -1,0 +1,145 @@
+{
+  "version": "0.2.0",
+  "profile": "us-de.aic.draft-2026-06-02",
+  "filing_id": "aic.0001.registration",
+  "entity": "aic",
+  "start": "2027-01-04T09:00:00Z",
+  "end": "2027-01-04T09:00:12Z",
+  "submitted": "2027-01-04T09:00:13Z",
+  "replaces": null,
+  "report": {
+    "type": "registration"
+  },
+  "records": [
+    {
+      "id": "aic",
+      "kind": "party",
+      "at": "2027-01-04T09:00:00Z",
+      "recorded": "2027-01-04T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "entity",
+        "registry_ref": "de.aic.0001"
+      }
+    },
+    {
+      "id": "member",
+      "kind": "party",
+      "at": "2027-01-04T09:00:01Z",
+      "recorded": "2027-01-04T09:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "principal",
+        "registry_ref": "de.llc.4410"
+      }
+    },
+    {
+      "id": "representative",
+      "kind": "party",
+      "at": "2027-01-04T09:00:02Z",
+      "recorded": "2027-01-04T09:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "reviewer",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "bank",
+      "kind": "party",
+      "at": "2027-01-04T09:00:03Z",
+      "recorded": "2027-01-04T09:00:03Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "provider",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "vendor.a",
+      "kind": "party",
+      "at": "2027-01-04T09:00:04Z",
+      "recorded": "2027-01-04T09:00:04Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "counterparty",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "vendor.b",
+      "kind": "party",
+      "at": "2027-01-04T09:00:05Z",
+      "recorded": "2027-01-04T09:00:05Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "counterparty",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "manager.r1",
+      "kind": "agent",
+      "at": "2027-01-04T09:00:06Z",
+      "recorded": "2027-01-04T09:00:06Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "operator": "aic",
+        "release": "r1"
+      }
+    },
+    {
+      "id": "capital.0008",
+      "kind": "capital",
+      "at": "2027-01-04T09:00:07Z",
+      "recorded": "2027-01-04T09:00:07Z",
+      "source_ref": "bank.statement.2027-01",
+      "signed_ref": null,
+      "data": {
+        "cash_minor": 30000000,
+        "assets_minor": 30000000,
+        "liabilities_minor": 0,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "buy",
+      "kind": "mandate",
+      "at": "2027-01-04T09:00:09Z",
+      "recorded": "2027-01-04T09:00:09Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.562e666c9da4bffd79e1d95ea904cabc",
+      "data": {
+        "grantor": "member",
+        "agent": "manager.r1",
+        "operation": "purchase",
+        "expires": "2028-01-04T09:00:08Z",
+        "limit_minor": 10000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "pay",
+      "kind": "mandate",
+      "at": "2027-01-04T09:00:11Z",
+      "recorded": "2027-01-04T09:00:11Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.6bd1fcc85a56d30c97e0a0cf4db02899",
+      "data": {
+        "grantor": "member",
+        "agent": "manager.r1",
+        "operation": "payment",
+        "expires": "2028-01-04T09:00:10Z",
+        "limit_minor": 10000000,
+        "currency": "USD"
+      }
+    }
+  ]
+}

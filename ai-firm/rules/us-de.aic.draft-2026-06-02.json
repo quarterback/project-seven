@@ -1,0 +1,98 @@
+{
+  "standard": "0.2.0",
+  "profile": "us-de.aic.draft-2026-06-02",
+  "authority": "Delaware Sandbox Administrator (proposed)",
+  "currency": "USD",
+  "rules": {
+    "minimum_capital_minor": {
+      "value": 25000000,
+      "source": "assumed",
+      "cite": "\u00a7 81-102(19) leaves the amount to the Secretary of State."
+    },
+    "periodic_every_days": {
+      "value": 90,
+      "source": "assumed",
+      "cite": "\u00a7 8012(a) leaves periodic reports to a committee rule."
+    },
+    "periodic_due_days": {
+      "value": 30,
+      "source": "assumed",
+      "cite": "\u00a7 8012(a) leaves periodic reports to a committee rule."
+    },
+    "periodic_detail": {
+      "value": "full",
+      "source": "assumed",
+      "cite": "\u00a7 8012(a) leaves periodic reports to a committee rule."
+    },
+    "periodic_must_include": {
+      "value": [
+        "capital"
+      ],
+      "source": "assumed",
+      "cite": "\u00a7 81-102(1) defines adequate capital. No section says how to report it."
+    },
+    "incident_due_hours": {
+      "value": 72,
+      "source": "assumed",
+      "cite": "\u00a7 8005(c)(10)c. says \"promptly\" and leaves the detail to committee rules."
+    },
+    "change_due_days": {
+      "value": 30,
+      "source": "assumed",
+      "cite": "The draft sets no deadline to report a change. \u00a7 81-301(d) gives 30 days to name a new manager."
+    },
+    "closing_notice_days": {
+      "value": 30,
+      "source": "statute",
+      "cite": "\u00a7 8009(a)"
+    },
+    "wind_down_days": {
+      "value": 60,
+      "source": "statute",
+      "cite": "\u00a7 8009(a)"
+    },
+    "retention_days": {
+      "value": 730,
+      "source": "statute",
+      "cite": "\u00a7 8010(a) says 2 years, written here as 730 days."
+    },
+    "test_window_days": {
+      "value": 730,
+      "source": "statute",
+      "cite": "\u00a7 8007(a)(2) says 24 months, written here as 730 days."
+    },
+    "signed_kinds": {
+      "value": [
+        "action",
+        "mandate",
+        "revocation",
+        "approval",
+        "intervention"
+      ],
+      "source": "statute",
+      "cite": "\u00a7 81-301(c) for the manager and \u00a7 81-404 for the member."
+    },
+    "operations": {
+      "value": [
+        "purchase",
+        "payment",
+        "sale",
+        "refund",
+        "contract"
+      ],
+      "source": "assumed",
+      "cite": "The draft names no list of operations."
+    },
+    "incident_categories": {
+      "value": [
+        "authority",
+        "adverse_event",
+        "failed_test",
+        "security_breach",
+        "capital"
+      ],
+      "source": "assumed",
+      "cite": "\u00a7 8005(c)(10)c., \u00a7 8010(b) and \u00a7 8010(c) name the events. The codes are assumed."
+    }
+  }
+}
