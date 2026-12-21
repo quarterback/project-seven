@@ -1,0 +1,123 @@
+{
+  "version": "0.1.0",
+  "profile": "core",
+  "entity": "firm",
+  "start": "2026-06-01T10:00:00Z",
+  "end": "2026-06-01T10:50:00Z",
+  "submitted": "2026-06-01T10:51:00Z",
+  "replaces": null,
+  "records": [
+    {
+      "id": "firm",
+      "kind": "party",
+      "at": "2026-06-01T10:00:00Z",
+      "recorded": "2026-06-01T10:00:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "entity",
+        "registry_ref": "demo.001"
+      }
+    },
+    {
+      "id": "owner",
+      "kind": "party",
+      "at": "2026-06-01T10:01:00Z",
+      "recorded": "2026-06-01T10:01:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "principal",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "officer",
+      "kind": "party",
+      "at": "2026-06-01T10:02:00Z",
+      "recorded": "2026-06-01T10:02:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "reviewer",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "vendor",
+      "kind": "party",
+      "at": "2026-06-01T10:03:00Z",
+      "recorded": "2026-06-01T10:03:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "counterparty",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "bot",
+      "kind": "agent",
+      "at": "2026-06-01T10:04:00Z",
+      "recorded": "2026-06-01T10:04:00Z",
+      "source_ref": "demo.agent",
+      "data": {
+        "operator": "firm",
+        "release": "v2"
+      }
+    },
+    {
+      "id": "grant",
+      "kind": "mandate",
+      "at": "2026-06-01T10:05:00Z",
+      "recorded": "2026-06-01T10:05:00Z",
+      "source_ref": "demo.mandate",
+      "data": {
+        "grantor": "owner",
+        "agent": "bot",
+        "operation": "purchase",
+        "expires": "2026-06-01T10:55:00Z",
+        "limit_minor": 10000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "terms",
+      "kind": "context",
+      "at": "2026-06-01T10:06:00Z",
+      "recorded": "2026-06-01T10:06:00Z",
+      "source_ref": "demo.context",
+      "data": {
+        "item_ref": "terms.v3",
+        "access": "supplied"
+      }
+    },
+    {
+      "id": "d",
+      "kind": "decision",
+      "at": "2026-06-01T10:07:00Z",
+      "recorded": "2026-06-01T10:07:00Z",
+      "source_ref": "demo.decision",
+      "data": {
+        "agent": "bot",
+        "mandate": "grant",
+        "context": [
+          "terms"
+        ],
+        "operation": "purchase"
+      }
+    },
+    {
+      "id": "stop",
+      "kind": "revocation",
+      "at": "2026-06-01T10:08:00Z",
+      "recorded": "2026-06-01T10:08:00Z",
+      "source_ref": "demo.revocation",
+      "data": {
+        "mandate": "grant",
+        "by": "owner"
+      }
+    }
+  ],
+  "filing_id": "f.change",
+  "report": {
+    "type": "change",
+    "previous_filing": "f.registration"
+  }
+}

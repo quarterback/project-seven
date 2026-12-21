@@ -1,0 +1,207 @@
+{
+  "version": "0.1.0",
+  "profile": "core",
+  "entity": "firm",
+  "start": "2026-06-01T10:00:00Z",
+  "end": "2026-06-01T10:50:00Z",
+  "submitted": "2026-06-01T10:51:00Z",
+  "replaces": null,
+  "records": [
+    {
+      "id": "firm",
+      "kind": "party",
+      "at": "2026-06-01T10:00:00Z",
+      "recorded": "2026-06-01T10:00:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "entity",
+        "registry_ref": "demo.001"
+      }
+    },
+    {
+      "id": "owner",
+      "kind": "party",
+      "at": "2026-06-01T10:01:00Z",
+      "recorded": "2026-06-01T10:01:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "principal",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "officer",
+      "kind": "party",
+      "at": "2026-06-01T10:02:00Z",
+      "recorded": "2026-06-01T10:02:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "reviewer",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "vendor",
+      "kind": "party",
+      "at": "2026-06-01T10:03:00Z",
+      "recorded": "2026-06-01T10:03:00Z",
+      "source_ref": "demo.party",
+      "data": {
+        "role": "counterparty",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "bot",
+      "kind": "agent",
+      "at": "2026-06-01T10:04:00Z",
+      "recorded": "2026-06-01T10:04:00Z",
+      "source_ref": "demo.agent",
+      "data": {
+        "operator": "firm",
+        "release": "v2"
+      }
+    },
+    {
+      "id": "grant",
+      "kind": "mandate",
+      "at": "2026-06-01T10:05:00Z",
+      "recorded": "2026-06-01T10:05:00Z",
+      "source_ref": "demo.mandate",
+      "data": {
+        "grantor": "owner",
+        "agent": "bot",
+        "operation": "purchase",
+        "expires": "2026-06-01T10:55:00Z",
+        "limit_minor": 10000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "terms",
+      "kind": "context",
+      "at": "2026-06-01T10:06:00Z",
+      "recorded": "2026-06-01T10:06:00Z",
+      "source_ref": "demo.context",
+      "data": {
+        "item_ref": "terms.v3",
+        "access": "supplied"
+      }
+    },
+    {
+      "id": "d",
+      "kind": "decision",
+      "at": "2026-06-01T10:07:00Z",
+      "recorded": "2026-06-01T10:07:00Z",
+      "source_ref": "demo.decision",
+      "data": {
+        "agent": "bot",
+        "mandate": "grant",
+        "context": [
+          "terms"
+        ],
+        "operation": "purchase"
+      }
+    },
+    {
+      "id": "stop",
+      "kind": "revocation",
+      "at": "2026-06-01T10:08:00Z",
+      "recorded": "2026-06-01T10:08:00Z",
+      "source_ref": "demo.revocation",
+      "data": {
+        "mandate": "grant",
+        "by": "owner"
+      }
+    },
+    {
+      "id": "x",
+      "kind": "action",
+      "at": "2026-06-01T10:09:00Z",
+      "recorded": "2026-06-01T10:09:00Z",
+      "source_ref": "demo.action",
+      "data": {
+        "decision": "d",
+        "approval": null,
+        "status": "completed",
+        "amount_minor": 12500000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "debt",
+      "kind": "obligation",
+      "at": "2026-06-01T10:10:00Z",
+      "recorded": "2026-06-01T10:10:00Z",
+      "source_ref": "demo.obligation",
+      "data": {
+        "action": "x",
+        "counterparty": "vendor",
+        "state": "created",
+        "prior": null,
+        "amount_minor": 12500000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "e",
+      "kind": "evidence",
+      "at": "2026-06-01T10:11:00Z",
+      "recorded": "2026-06-01T10:11:00Z",
+      "source_ref": "demo.evidence",
+      "data": {
+        "target": "x",
+        "source": "vendor",
+        "artifact_ref": "contract.82",
+        "relation": "supports"
+      }
+    },
+    {
+      "id": "case",
+      "kind": "incident",
+      "at": "2026-06-01T10:12:00Z",
+      "recorded": "2026-06-01T10:12:00Z",
+      "source_ref": "demo.incident",
+      "data": {
+        "target": "x",
+        "category": "authority",
+        "impact": "suspected"
+      }
+    },
+    {
+      "id": "fix",
+      "kind": "remedy",
+      "at": "2026-06-01T10:13:00Z",
+      "recorded": "2026-06-01T10:13:00Z",
+      "source_ref": "demo.remedy",
+      "data": {
+        "incident": "case",
+        "by": "officer",
+        "measure": "seek_release",
+        "status": "initiated"
+      }
+    }
+  ],
+  "filing_id": "f.periodic",
+  "report": {
+    "type": "periodic",
+    "detail": "full",
+    "counts": {
+      "party": 4,
+      "agent": 1,
+      "mandate": 1,
+      "revocation": 1,
+      "context": 1,
+      "decision": 1,
+      "approval": 0,
+      "action": 1,
+      "obligation": 1,
+      "intervention": 0,
+      "incident": 1,
+      "remedy": 1,
+      "evidence": 1,
+      "attestation": 0,
+      "gap": 0
+    }
+  }
+}
