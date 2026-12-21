@@ -130,6 +130,8 @@ A state publishes one rule sheet. A firm's recorder reads it to learn what to re
 | signed_kinds | Record kinds that must carry a signature reference. | Review finding unsigned. |
 | operations | The allowed operation codes. | Error code. |
 | incident_categories | The allowed incident category codes. | Error code. |
+| statement_roles | The party roles the state expects an outside statement from: counterparty, provider or both. | None in the validator. The desk returns no_statement and unidentified_party. See section 7. |
+| statement_signed | Whether an outside statement must carry a signature reference. | None in the validator. The desk returns unsigned_statement. |
 | change_due_days, closing_notice_days, wind_down_days, retention_days, test_window_days | Deadlines a recorder and a state desk track. | None. One filing cannot show them. |
 
 A filing checked against a rule sheet must name that sheet's profile ID, or the validator returns the error profile.
@@ -179,6 +181,14 @@ reconcile.py compares statements with the firm's filings. A line matches when th
 | status_mismatch | One side says the action completed and the other does not. |
 | unconfirmed_reference | The firm cites a reference from the sender, within the statement's period, that the statement does not list. |
 | other_firm | The statement is about a different firm than the filings on hand. |
+| reference_mismatch | The statement lists a completed line that no filing cites by number, and the firm reported a completed action with the same sender, the same amount and currency, within 24 hours, under a number the statement does not list. The finding names both numbers. |
+| unsigned_statement | The rule sheet requires a signature reference and the statement has none. |
+| no_statement | The firm reported dealings with a party, in time it has reported in full, and the desk holds no statement from that party covering that time. Applies to the roles in statement_roles. |
+| unidentified_party | The same, for a party the firm reported without a registry reference. No statement can ever be matched to it. |
+
+The reference on a statement line is the sender's own number. A firm MUST cite that number exactly as the sender issued it. The reference recorder never takes the number from the agent or from the firm. It copies it from what the sender's system returned. When the two numbers still differ, the desk returns reference_mismatch in place of unreported_activity, so a naming difference is recorded as a naming difference.
+
+A state may keep a list of registry references allowed to send statements. The desk rejects a statement from a sender that is not on the list with the error unknown_sender.
 
 A line is checked only for time the firm has reported in full. A registration, a change, an incident report and an examination package cover part of the record, so a missing line there proves nothing.
 
@@ -188,7 +198,7 @@ The demo shows the case. On day 150 the agent orders $60,000 of goods without go
 
 This draft covers exchange, checks on one filing and checks across one firm's filings. It does not authenticate a filer, verify signatures, enforce retention, prove coverage, resolve external evidence or determine liability. A production authority must specify those controls, confidentiality, access, correction deadlines and appeal procedures. Compare independently sourced records with company assertions. Keep the original filing and examiner findings separate.
 
-An action the firm left out of every filing is found only when an outside party that took part in it sends a statement. The check has four limits. A party that sends no statement reveals nothing. A party that leaves the same action out reveals nothing. The desk does not confirm who sent a statement. A firm that cites a different reference than the sender uses will show a false unreported_activity, so the two sides must agree on references.
+An action the firm left out of every filing is found only when an outside party that took part in it sends a statement. Each limit of that check now has a gate or leaves a note, except one. A party that sends no statement is named by no_statement. A sender the state has not registered is rejected, and an unsigned statement is flagged. The desk still does not verify a signature. A firm and a sender that use different numbers for one deal get reference_mismatch. The limit with no gate is a party that leaves the same action out of its own statement. The only check on that is a second outside party to the same deal, such as the bank that moved the money.
 
 This version focuses on single-currency monetary operations per grant. Multi-party delegation, nonmonetary permissions, cumulative limits, liability valuation, member contributions, the filed statement of purpose and independent recorder certification remain open. Version changes require new fixtures and a migration note. A jurisdiction should identify its own profile and version rather than changing the meaning of core fields.
 

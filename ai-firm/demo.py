@@ -77,7 +77,7 @@ class Outside:
         role = 'provider' if party == 'bank' else 'counterparty'
         return dict(version='0.2.0', statement_id=statement_id, sender=dict(registry_ref=REGISTRY[party], role=role),
                     about=FIRM, start=self.clock.stamp(start_day), end=self.clock.stamp(end_day),
-                    submitted=self.clock.stamp(), lines=list(self.books[party]))
+                    submitted=self.clock.stamp(), signed_ref='sig.' + statement_id, lines=list(self.books[party]))
 
 
 def stand_in_signature(record):
@@ -91,7 +91,7 @@ def run(out=HERE / 'examples' / 'delaware', quiet=False):
     clock = Clock()
     world = Outside(clock)
     rec = Recorder('aic', rules, clock, stand_in_signature)
-    desk = Desk(rules, clock)
+    desk = Desk(rules, clock, known_senders=set(REGISTRY.values()))
     steps = []
 
     def show(name, receipt):
@@ -193,8 +193,10 @@ def run(out=HERE / 'examples' / 'delaware', quiet=False):
     rec.capital(26000000, 30000000, 12500000, USD, source_ref='bank.statement.2027-06')
     file('06-periodic', rec.periodic())
 
-    # Day 185. The bank and both vendors send the state their own statements for days 0 to 180.
+    # Day 185. No outside party has reported yet, and the desk says so. Then the bank and both
+    # vendors send the state their own statements for days 0 to 180.
     clock.day(185)
+    note('before any outside statement arrives: ' + ', '.join(desk.reconcile()))
     outside('07-statement-bank', world.statement('bank', 'bank.2027-h1', 0, 180))
     outside('08-statement-vendor-a', world.statement('vendor.a', 'vendor-a.2027-h1', 0, 180))
     outside('09-statement-vendor-b', world.statement('vendor.b', 'vendor-b.2027-h1', 0, 180))
