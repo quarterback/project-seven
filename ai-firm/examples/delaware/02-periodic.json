@@ -75,7 +75,7 @@
       "signed_ref": null,
       "data": {
         "role": "provider",
-        "registry_ref": null
+        "registry_ref": "de.bank.0300"
       }
     },
     {
@@ -87,7 +87,7 @@
       "signed_ref": null,
       "data": {
         "role": "counterparty",
-        "registry_ref": null
+        "registry_ref": "de.corp.2201"
       }
     },
     {
@@ -99,7 +99,7 @@
       "signed_ref": null,
       "data": {
         "role": "counterparty",
-        "registry_ref": null
+        "registry_ref": "de.corp.5127"
       }
     },
     {

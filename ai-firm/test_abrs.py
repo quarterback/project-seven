@@ -5,6 +5,7 @@ from pathlib import Path
 
 import demo
 from history import Desk, check_history
+from reconcile import check_statement, reconcile
 from recorder import Recorder
 from validate import check, read
 
@@ -75,12 +76,24 @@ class Conformance(unittest.TestCase):
                 self.assertEqual(review, want['review'], c['name'])
 
 
+class OutsideStatements(unittest.TestCase):
+    def test_cases(self):
+        cases = json.loads((HERE / 'conformance' / 'statements.json').read_text())['cases']
+        self.assertGreaterEqual(len(cases), 10)
+        for c in cases:
+            errors = check_statement(c['statement'])
+            self.assertEqual(not errors, c['expect']['valid'], c['name'])
+            if c['expect']['review'] is not None:
+                self.assertEqual(reconcile([example(n) for n in c['filings']], [c['statement']]), c['expect']['review'], c['name'])
+
+
 class Reporting(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.steps, cls.series = demo.run(out=None, quiet=True)
+        cls.steps, cls.series, cls.desk = demo.run(out=None, quiet=True)
         cls.by = {name[3:]: receipt for name, _, receipt in cls.steps}
-        cls.filings = [f for _, f, _ in cls.steps]
+        cls.filings = [f for _, f, _ in cls.steps if 'filing_id' in f]
+        cls.statements = [f for _, f, _ in cls.steps if 'statement_id' in f]
 
     def test_every_filing_is_accepted(self):
         self.assertTrue(all(r['accepted'] for _, _, r in self.steps))
@@ -128,6 +141,24 @@ class Reporting(unittest.TestCase):
         loop[0]['replaces'], loop[1]['replaces'] = loop[1]['filing_id'], loop[0]['filing_id']
         self.assertTrue(any(e.startswith('cycle') for e in check_history(loop)[0]))
         self.assertTrue(any(e.startswith('unknown_filing') for e in check_history(self.filings[4:5])[0]))
+
+    def test_order_left_out_of_every_filing(self):
+        hidden = 'vendor-b.contract.97'
+        self.assertNotIn(hidden, json.dumps(self.filings))
+        self.assertTrue(all(r['accepted'] for _, _, r in self.steps))
+        self.assertEqual(self.series, ([], []))
+        self.assertEqual(self.by['statement-bank']['review'], [])
+        self.assertEqual(self.by['statement-vendor-a']['review'], [])
+        self.assertEqual(self.by['statement-vendor-b']['review'], ['unreported_activity vendor-b.2027-h1 ' + hidden])
+        self.assertEqual(self.desk.reconcile(), ['unreported_activity vendor-b.2027-h1 ' + hidden])
+
+    def test_desk_rejects_a_bad_statement(self):
+        desk = Desk()
+        bad = fresh(self.statements[0])
+        bad['end'] = bad['start']
+        self.assertFalse(desk.receive_statement(bad)['accepted'])
+        self.assertEqual(desk.statements, [])
+        self.assertFalse(desk.receive_statement('not a statement')['accepted'])
 
     def test_desk_rejects_and_keeps_nothing(self):
         desk = Desk()

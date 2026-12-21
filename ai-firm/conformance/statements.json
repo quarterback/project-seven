@@ -1,0 +1,352 @@
+{
+  "standard": "0.2.0",
+  "cases": [
+    {
+      "name": "statement_agrees",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": []
+      }
+    },
+    {
+      "name": "order_the_firm_never_reported",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          },
+          {
+            "ref": "contract.83",
+            "at": "2026-06-01T10:20:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 6000000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": [
+          "unreported_activity vendor.june contract.83"
+        ]
+      }
+    },
+    {
+      "name": "order_outside_any_reported_period",
+      "filings": [
+        "examination"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          },
+          {
+            "ref": "contract.83",
+            "at": "2026-06-01T10:20:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 6000000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": []
+      }
+    },
+    {
+      "name": "refused_order_is_not_a_commitment",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          },
+          {
+            "ref": "contract.84",
+            "at": "2026-06-01T10:20:00Z",
+            "kind": "contract",
+            "status": "refused",
+            "amount_minor": 6000000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": []
+      }
+    },
+    {
+      "name": "amounts_disagree",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 15000000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": [
+          "amount_mismatch vendor.june contract.82"
+        ]
+      }
+    },
+    {
+      "name": "vendor_says_it_never_happened",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "cancelled",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": [
+          "status_mismatch vendor.june contract.82"
+        ]
+      }
+    },
+    {
+      "name": "firm_cites_a_receipt_the_vendor_lacks",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": []
+      },
+      "expect": {
+        "valid": true,
+        "review": [
+          "unconfirmed_reference vendor.june e"
+        ]
+      }
+    },
+    {
+      "name": "statement_about_another_firm",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.999",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:10:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": [
+          "other_firm vendor.june"
+        ]
+      }
+    },
+    {
+      "name": "statement_from_an_unknown_party",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.unknown",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "x.1",
+            "at": "2026-06-01T10:20:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 100,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": true,
+        "review": [
+          "unreported_activity vendor.june x.1"
+        ]
+      }
+    },
+    {
+      "name": "line_outside_the_statement_period",
+      "filings": [
+        "periodic"
+      ],
+      "statement": {
+        "version": "0.2.0",
+        "statement_id": "vendor.june",
+        "sender": {
+          "registry_ref": "demo.vendor.7",
+          "role": "counterparty"
+        },
+        "about": "demo.001",
+        "start": "2026-06-01T10:00:00Z",
+        "end": "2026-06-01T10:50:00Z",
+        "submitted": "2026-06-01T11:00:00Z",
+        "lines": [
+          {
+            "ref": "contract.82",
+            "at": "2026-06-01T10:55:00Z",
+            "kind": "contract",
+            "status": "completed",
+            "amount_minor": 12500000,
+            "currency": "USD"
+          }
+        ]
+      },
+      "expect": {
+        "valid": false,
+        "review": null
+      }
+    }
+  ]
+}
