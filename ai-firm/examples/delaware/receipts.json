@@ -1,0 +1,84 @@
+[
+  {
+    "receipt_id": "receipt.0001",
+    "filing_id": "aic.0001.registration",
+    "received": "2027-01-04T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [],
+    "history": []
+  },
+  {
+    "receipt_id": "receipt.0002",
+    "filing_id": "aic.0002.periodic",
+    "received": "2027-04-03T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [
+      "recording_gap gap.0023"
+    ],
+    "history": []
+  },
+  {
+    "receipt_id": "receipt.0003",
+    "filing_id": "aic.0003.incident",
+    "received": "2027-04-15T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [
+      "revoked action.0027",
+      "over_limit_no_approval action.0027"
+    ],
+    "history": []
+  },
+  {
+    "receipt_id": "receipt.0004",
+    "filing_id": "aic.0004.examination",
+    "received": "2027-04-24T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [
+      "revoked action.0027",
+      "over_limit_no_approval action.0027"
+    ],
+    "history": []
+  },
+  {
+    "receipt_id": "receipt.0005",
+    "filing_id": "aic.0005.change",
+    "received": "2027-05-04T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [],
+    "history": []
+  },
+  {
+    "receipt_id": "receipt.0006",
+    "filing_id": "aic.0006.periodic",
+    "received": "2027-07-02T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [
+      "revoked action.0027",
+      "over_limit_no_approval action.0027",
+      "below_minimum_capital capital.0034"
+    ],
+    "history": []
+  },
+  {
+    "receipt_id": "receipt.0007",
+    "filing_id": "aic.0007.closing",
+    "received": "2027-07-23T09:00:00Z",
+    "accepted": true,
+    "errors": [],
+    "review": [
+      "recording_gap gap.0023",
+      "revoked action.0027",
+      "over_limit_no_approval action.0027",
+      "open_obligation obligation.0029",
+      "below_minimum_capital capital.0034",
+      "below_minimum_capital capital.0035"
+    ],
+    "history": []
+  }
+]

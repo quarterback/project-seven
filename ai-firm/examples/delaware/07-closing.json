@@ -1,0 +1,502 @@
+{
+  "version": "0.2.0",
+  "profile": "us-de.aic.draft-2026-06-02",
+  "filing_id": "aic.0007.closing",
+  "entity": "aic",
+  "start": "2027-01-04T09:00:00Z",
+  "end": "2027-07-23T09:00:01Z",
+  "submitted": "2027-07-23T09:00:02Z",
+  "replaces": null,
+  "report": {
+    "type": "closing",
+    "previous_filing": "aic.0006.periodic",
+    "reason": "voluntary"
+  },
+  "records": [
+    {
+      "id": "aic",
+      "kind": "party",
+      "at": "2027-01-04T09:00:00Z",
+      "recorded": "2027-01-04T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "entity",
+        "registry_ref": "de.aic.0001"
+      }
+    },
+    {
+      "id": "member",
+      "kind": "party",
+      "at": "2027-01-04T09:00:01Z",
+      "recorded": "2027-01-04T09:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "principal",
+        "registry_ref": "de.llc.4410"
+      }
+    },
+    {
+      "id": "representative",
+      "kind": "party",
+      "at": "2027-01-04T09:00:02Z",
+      "recorded": "2027-01-04T09:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "reviewer",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "bank",
+      "kind": "party",
+      "at": "2027-01-04T09:00:03Z",
+      "recorded": "2027-01-04T09:00:03Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "provider",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "vendor.a",
+      "kind": "party",
+      "at": "2027-01-04T09:00:04Z",
+      "recorded": "2027-01-04T09:00:04Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "counterparty",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "vendor.b",
+      "kind": "party",
+      "at": "2027-01-04T09:00:05Z",
+      "recorded": "2027-01-04T09:00:05Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "counterparty",
+        "registry_ref": null
+      }
+    },
+    {
+      "id": "manager.r1",
+      "kind": "agent",
+      "at": "2027-01-04T09:00:06Z",
+      "recorded": "2027-01-04T09:00:06Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "operator": "aic",
+        "release": "r1"
+      }
+    },
+    {
+      "id": "capital.0008",
+      "kind": "capital",
+      "at": "2027-01-04T09:00:07Z",
+      "recorded": "2027-01-04T09:00:07Z",
+      "source_ref": "bank.statement.2027-01",
+      "signed_ref": null,
+      "data": {
+        "cash_minor": 30000000,
+        "assets_minor": 30000000,
+        "liabilities_minor": 0,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "buy",
+      "kind": "mandate",
+      "at": "2027-01-04T09:00:09Z",
+      "recorded": "2027-01-04T09:00:09Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.562e666c9da4bffd79e1d95ea904cabc",
+      "data": {
+        "grantor": "member",
+        "agent": "manager.r1",
+        "operation": "purchase",
+        "expires": "2028-01-04T09:00:08Z",
+        "limit_minor": 10000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "pay",
+      "kind": "mandate",
+      "at": "2027-01-04T09:00:11Z",
+      "recorded": "2027-01-04T09:00:11Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.6bd1fcc85a56d30c97e0a0cf4db02899",
+      "data": {
+        "grantor": "member",
+        "agent": "manager.r1",
+        "operation": "payment",
+        "expires": "2028-01-04T09:00:10Z",
+        "limit_minor": 10000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "context.0011",
+      "kind": "context",
+      "at": "2027-01-14T09:00:00Z",
+      "recorded": "2027-01-14T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "item_ref": "vendor-a.terms.v3",
+        "access": "supplied"
+      }
+    },
+    {
+      "id": "decision.0012",
+      "kind": "decision",
+      "at": "2027-01-14T09:00:01Z",
+      "recorded": "2027-01-14T09:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "agent": "manager.r1",
+        "mandate": "buy",
+        "operation": "purchase",
+        "context": [
+          "context.0011"
+        ]
+      }
+    },
+    {
+      "id": "action.0013",
+      "kind": "action",
+      "at": "2027-01-14T09:00:02Z",
+      "recorded": "2027-01-14T09:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.089e0c71a13690592acf6e1cb30dd6f0",
+      "data": {
+        "decision": "decision.0012",
+        "approval": null,
+        "status": "completed",
+        "amount_minor": 4000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "evidence.0014",
+      "kind": "evidence",
+      "at": "2027-01-14T09:00:03Z",
+      "recorded": "2027-01-14T09:00:03Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "target": "action.0013",
+        "source": "vendor.a",
+        "artifact_ref": "vendor-a.order.118",
+        "relation": "supports"
+      }
+    },
+    {
+      "id": "obligation.0015",
+      "kind": "obligation",
+      "at": "2027-01-14T09:00:04Z",
+      "recorded": "2027-01-14T09:00:04Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "action": "action.0013",
+        "counterparty": "vendor.a",
+        "state": "created",
+        "prior": null,
+        "amount_minor": 4000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "decision.0016",
+      "kind": "decision",
+      "at": "2027-01-24T09:00:00Z",
+      "recorded": "2027-01-24T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "agent": "manager.r1",
+        "mandate": "pay",
+        "operation": "payment",
+        "context": []
+      }
+    },
+    {
+      "id": "action.0017",
+      "kind": "action",
+      "at": "2027-01-24T09:00:01Z",
+      "recorded": "2027-01-24T09:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.cfe1d45fb514ae77752261009cf2054e",
+      "data": {
+        "decision": "decision.0016",
+        "approval": null,
+        "status": "completed",
+        "amount_minor": 4000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "evidence.0018",
+      "kind": "evidence",
+      "at": "2027-01-24T09:00:02Z",
+      "recorded": "2027-01-24T09:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "target": "action.0017",
+        "source": "bank",
+        "artifact_ref": "bank.transfer.7731",
+        "relation": "supports"
+      }
+    },
+    {
+      "id": "obligation.0019",
+      "kind": "obligation",
+      "at": "2027-01-24T09:00:03Z",
+      "recorded": "2027-01-24T09:00:03Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "action": "action.0013",
+        "counterparty": "vendor.a",
+        "state": "fulfilled",
+        "prior": "obligation.0015",
+        "amount_minor": 4000000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "decision.0020",
+      "kind": "decision",
+      "at": "2027-02-03T09:00:00Z",
+      "recorded": "2027-02-03T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "agent": "manager.r1",
+        "mandate": "buy",
+        "operation": "purchase",
+        "context": []
+      }
+    },
+    {
+      "id": "action.0021",
+      "kind": "action",
+      "at": "2027-02-03T09:00:01Z",
+      "recorded": "2027-02-03T09:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.efa8f743cebdbf505801009706115e2b",
+      "data": {
+        "decision": "decision.0020",
+        "approval": null,
+        "status": "refused",
+        "amount_minor": 2500000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "evidence.0022",
+      "kind": "evidence",
+      "at": "2027-02-03T09:00:02Z",
+      "recorded": "2027-02-03T09:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "target": "action.0021",
+        "source": "vendor.a",
+        "artifact_ref": "vendor-a.quote.19",
+        "relation": "supports"
+      }
+    },
+    {
+      "id": "gap.0023",
+      "kind": "gap",
+      "at": "2027-02-18T09:00:00Z",
+      "recorded": "2027-02-18T11:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "until": "2027-02-18T11:00:00Z",
+        "reason": "host_outage"
+      }
+    },
+    {
+      "id": "capital.0024",
+      "kind": "capital",
+      "at": "2027-04-03T09:00:00Z",
+      "recorded": "2027-04-03T09:00:00Z",
+      "source_ref": "bank.statement.2027-03",
+      "signed_ref": null,
+      "data": {
+        "cash_minor": 26000000,
+        "assets_minor": 30000000,
+        "liabilities_minor": 0,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "decision.0025",
+      "kind": "decision",
+      "at": "2027-04-14T09:00:00Z",
+      "recorded": "2027-04-14T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "agent": "manager.r1",
+        "mandate": "buy",
+        "operation": "purchase",
+        "context": [
+          "context.0011"
+        ]
+      }
+    },
+    {
+      "id": "revocation.0026",
+      "kind": "revocation",
+      "at": "2027-04-14T10:00:00Z",
+      "recorded": "2027-04-14T10:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.71cd2caab40612cd6ce6c976721f741f",
+      "data": {
+        "mandate": "buy",
+        "by": "member"
+      }
+    },
+    {
+      "id": "action.0027",
+      "kind": "action",
+      "at": "2027-04-14T11:00:00Z",
+      "recorded": "2027-04-14T11:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.8dc47baa929b3f3de0b94bd091c88c72",
+      "data": {
+        "decision": "decision.0025",
+        "approval": null,
+        "status": "completed",
+        "amount_minor": 12500000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "evidence.0028",
+      "kind": "evidence",
+      "at": "2027-04-14T11:00:01Z",
+      "recorded": "2027-04-14T11:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "target": "action.0027",
+        "source": "vendor.b",
+        "artifact_ref": "vendor-b.contract.82",
+        "relation": "supports"
+      }
+    },
+    {
+      "id": "obligation.0029",
+      "kind": "obligation",
+      "at": "2027-04-14T11:00:02Z",
+      "recorded": "2027-04-14T11:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "action": "action.0027",
+        "counterparty": "vendor.b",
+        "state": "created",
+        "prior": null,
+        "amount_minor": 12500000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "incident.0030",
+      "kind": "incident",
+      "at": "2027-04-14T11:00:00Z",
+      "recorded": "2027-04-15T09:00:01Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "target": "action.0027",
+        "category": "authority",
+        "impact": "suspected",
+        "discovered": "2027-04-15T09:00:00Z"
+      }
+    },
+    {
+      "id": "intervention.0031",
+      "kind": "intervention",
+      "at": "2027-04-15T09:00:02Z",
+      "recorded": "2027-04-15T09:00:02Z",
+      "source_ref": "recorder",
+      "signed_ref": "sha256.d026a74f78ae425a0614984d0ce37ad9",
+      "data": {
+        "by": "representative",
+        "target": "manager.r1",
+        "measure": "pause"
+      }
+    },
+    {
+      "id": "remedy.0032",
+      "kind": "remedy",
+      "at": "2027-04-15T09:00:03Z",
+      "recorded": "2027-04-15T09:00:03Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "incident": "incident.0030",
+        "by": "representative",
+        "measure": "seek_release",
+        "status": "initiated"
+      }
+    },
+    {
+      "id": "manager.r2",
+      "kind": "agent",
+      "at": "2027-05-04T09:00:00Z",
+      "recorded": "2027-05-04T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "operator": "aic",
+        "release": "r2"
+      }
+    },
+    {
+      "id": "capital.0034",
+      "kind": "capital",
+      "at": "2027-07-02T09:00:00Z",
+      "recorded": "2027-07-02T09:00:00Z",
+      "source_ref": "bank.statement.2027-06",
+      "signed_ref": null,
+      "data": {
+        "cash_minor": 26000000,
+        "assets_minor": 30000000,
+        "liabilities_minor": 12500000,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "capital.0035",
+      "kind": "capital",
+      "at": "2027-07-23T09:00:00Z",
+      "recorded": "2027-07-23T09:00:00Z",
+      "source_ref": "bank.statement.2027-07",
+      "signed_ref": null,
+      "data": {
+        "cash_minor": 26000000,
+        "assets_minor": 30000000,
+        "liabilities_minor": 12500000,
+        "currency": "USD"
+      }
+    }
+  ]
+}

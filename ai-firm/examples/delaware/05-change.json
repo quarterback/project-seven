@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "profile": "us-de.aic.draft-2026-06-02",
+  "filing_id": "aic.0005.change",
+  "entity": "aic",
+  "start": "2027-01-04T09:00:00Z",
+  "end": "2027-05-04T09:00:01Z",
+  "submitted": "2027-05-04T09:00:02Z",
+  "replaces": null,
+  "report": {
+    "type": "change",
+    "previous_filing": "aic.0004.examination"
+  },
+  "records": [
+    {
+      "id": "aic",
+      "kind": "party",
+      "at": "2027-01-04T09:00:00Z",
+      "recorded": "2027-01-04T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "role": "entity",
+        "registry_ref": "de.aic.0001"
+      }
+    },
+    {
+      "id": "manager.r2",
+      "kind": "agent",
+      "at": "2027-05-04T09:00:00Z",
+      "recorded": "2027-05-04T09:00:00Z",
+      "source_ref": "recorder",
+      "signed_ref": null,
+      "data": {
+        "operator": "aic",
+        "release": "r2"
+      }
+    }
+  ]
+}
