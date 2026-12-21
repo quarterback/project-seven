@@ -3,6 +3,8 @@
 
 This draft defines how a business can report delegated activity to a public examiner. It applies equally to ordinary firms using automation and to firms managed by software. The reporting entity remains identifiable even when the software changes. The format makes no finding about personhood, intent, fault or legal authority.
 
+See the [research history](research/README.md), [Delaware proposal](research/delaware-aic-draft-2026-06-02.pdf) and [section-by-section comparison](research/delaware-crosswalk.md) for the origins of this draft.
+
 Start with examples/summary.json. Compare its counts with examples/examination.json. Find action x, follow decision d back to grant, then compare the action time with stop. The vendor's contract reference supports the report that an action occurred. It says nothing about permission to act.
 
 ### Run the reference implementation
